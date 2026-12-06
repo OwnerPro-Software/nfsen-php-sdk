@@ -37,6 +37,8 @@ $FORA_DO_XSD = [
     'OwnerPro\Nfsen\Enums\MarcaDagua' => 'apresentação do DANFSe (NT 008, itens 2.5.1 e 2.5.2)',
     // Escolhe qual pacote de XSD valida a DPS; os dois se declaram versão 1.01.
     'OwnerPro\Nfsen\Enums\Leiaute' => 'configuração do SDK, não campo de leiaute',
+    // Classifica o que a validação local recusou; não é campo de documento.
+    'OwnerPro\Nfsen\Enums\XsdViolationKind' => 'tipo de recusa do XSD, deduzido do erro do libxml',
 ];
 
 /**

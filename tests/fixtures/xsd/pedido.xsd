@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns="urn:pedido" targetNamespace="urn:pedido" elementFormDefault="qualified">
+  <xs:simpleType name="TVersao">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="1\.00"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="TCodigo">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[0-9]{6}"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="TTipo">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="1"/>
+      <xs:enumeration value="2"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="TUf">
+    <xs:restriction base="xs:string">
+      <xs:length value="2"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="TNome">
+    <xs:restriction base="xs:string">
+      <xs:minLength value="1"/>
+      <xs:maxLength value="20"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:complexType name="TPessoa">
+    <xs:sequence>
+      <xs:choice>
+        <xs:element name="CNPJ" type="xs:string"/>
+        <xs:element name="CPF" type="xs:string"/>
+      </xs:choice>
+      <xs:element name="xNome" type="TNome"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="TItem">
+    <xs:sequence>
+      <xs:element name="codigo" type="TCodigo"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="pedido">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="tipo" type="TTipo"/>
+        <xs:element name="uf" type="TUf"/>
+        <xs:element name="quantidade" type="xs:integer"/>
+        <xs:element name="remetente" type="TPessoa"/>
+        <xs:element name="destinatario" type="TPessoa"/>
+        <xs:element name="item" type="TItem" maxOccurs="3"/>
+      </xs:sequence>
+      <xs:attribute name="versao" type="TVersao" use="required"/>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

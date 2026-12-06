@@ -224,7 +224,7 @@ do envio:
 | Onde | O que é aceito | Exceção |
 |------|----------------|---------|
 | CNPJ de quem emite a DPS (`DpsId::generate()`) | `[0-9A-Z]{12}[0-9]{2}` | `InvalidDpsArgument` |
-| Demais CNPJs (tomador, intermediário, autor do evento) | `[0-9A-Z]{14}` (`TSCNPJ`) | `NfseException` da validação XSD |
+| Demais CNPJs (tomador, intermediário, autor do evento) | `[0-9A-Z]{14}` (`TSCNPJ`) | `XsdValidationException` |
 | Chave de acesso | 50 posições numéricas, com letras só na inscrição federal (posições 10 a 23) | `InvalidArgumentException` |
 
 O leiaute embarcado em `storage/schemes/` continua sendo o de produção
@@ -860,7 +860,8 @@ item original em JSON, para que um formato novo da API não chegue vazio ao cons
 
 | Exceção | Pai | Quando |
 |---------|-----|--------|
-| `NfseException` | `RuntimeException` | Erros gerais (XML inválido, falha de compressão, etc.) |
+| `NfseException` | `RuntimeException` | Erros gerais (falha de compressão, schema XSD ausente, etc.) |
+| `XsdValidationException` | `NfseException` | **Reprovado pelo XSD**: a DPS ou o pedido de evento foi montado e recusado pelo schema localmente, antes de assinar e de qualquer requisição. Nada foi enviado; repetir a chamada com os mesmos dados falha igual. `violations` diz qual campo corrigir (veja abaixo) |
 | `CommunicationException` | `NfseException` | Base abstrata das falhas de comunicação (nenhuma resposta completa e legível). Capture-a para tratar tudo como indeterminado; capture as subclasses para distinguir |
 | `IndeterminateResultException` | `CommunicationException` | **Resultado indeterminado**: a requisição pode ou não ter sido processada pela SEFIN. Reconcilie antes de retry (veja abaixo). `phase` indica a fase da falha quando detectável (`connect`, `dns`, `read`, `tls`, `transfer`, `body`); é `null` quando a resposta chegou inteira e o que falta é evidência de processamento, como num 5xx sem rejeição da SEFIN |
 | `RequestNotDeliveredException` | `CommunicationException` | **Não entregue**: a falha ocorreu comprovadamente antes de qualquer byte HTTP ser enviado (`phase`: `dns`, `connect` ou `tls`). A operação não foi processada — retry direto é seguro, sem reconciliação |
@@ -876,6 +877,7 @@ use OwnerPro\Nfsen\Exceptions\IndeterminateResultException;
 use OwnerPro\Nfsen\Exceptions\InvalidDpsArgument;
 use OwnerPro\Nfsen\Exceptions\NfseException;
 use OwnerPro\Nfsen\Exceptions\RequestNotDeliveredException;
+use OwnerPro\Nfsen\Exceptions\XsdValidationException;
 
 try {
     $response = $client->emitir($dps);
@@ -883,6 +885,8 @@ try {
     // Certificado expirado -- renovar
 } catch (InvalidDpsArgument $e) {
     // Dados da DPS inválidos -- corrigir payload
+} catch (XsdValidationException $e) {
+    // Reprovado pelo XSD, nada foi enviado -- corrigir os campos de $e->violations
 } catch (RequestNotDeliveredException $e) {
     // Nada chegou à SEFIN -- retry direto seguro.
 } catch (IndeterminateResultException $e) {
@@ -891,7 +895,7 @@ try {
 } catch (HttpException $e) {
     // Resposta HTTP recebida com erro -- $e->getCode() para status, $e->getResponseBody() para corpo
 } catch (NfseException $e) {
-    // Outros erros (XML, compressão, etc.)
+    // Outros erros (compressão, etc.)
 }
 ```
 
@@ -976,6 +980,47 @@ como indeterminado (sempre seguro).
 > é provável por errno, então ele nunca vira "não entregue". Com a flag
 > desativada, a fase legada vinda do texto da mensagem (`'connect'`) é mantida.
 > Não use `phase` para decidir retry; ela é apenas diagnóstico.
+
+**Reprovação pelo XSD:** `XsdValidationException` significa que o documento — a
+DPS ou o pedido de evento — foi montado e recusado pelo schema localmente, antes
+de assinar e antes de qualquer requisição. Nada foi enviado, e a mesma chamada
+com os mesmos dados falha igual: o caminho é corrigir o dado, não tentar de novo.
+`getMessage()` continua sendo `XML inválido: …` com o texto do libxml, bom para
+log; para dizer ao operador qual campo corrigir, leia `violations`, uma lista de
+`XsdViolation`:
+
+| Propriedade | Tipo | Descrição |
+|-------------|------|-----------|
+| `element` | `string` | Nome local do elemento, sem namespace (`cTribNac`) |
+| `attribute` | `?string` | Nome do atributo de `element`, quando o recusado é o atributo (`Id`) |
+| `path` | `string` | Caminho do elemento desde a raiz (`DPS/infDPS/serv/cServ/cTribNac`). É o que separa o `xCpl` do tomador (`DPS/infDPS/toma/end/xCpl`) do `xCpl` do intermediário (`DPS/infDPS/interm/end/xCpl`). Irmãos de mesmo nome levam a posição (`…/documentos/docDedRed[2]/chNFSe`) e o atributo vem ao fim (`DPS/infDPS/@Id`) |
+| `kind` | `XsdViolationKind` | `Pattern`, `Length`, `MinLength`, `MaxLength`, `Enumeration`, `MissingElement`, `UnexpectedElement` ou `Other` |
+| `constraint` | `?string` | A restrição violada: a expressão em `Pattern` (`[0-9]{6}`); o tamanho em `Length`, `MinLength` e `MaxLength` (`300`); os valores aceitos em `Enumeration` (`'1', '2'`); os elementos esperados em `MissingElement` e `UnexpectedElement` (`CNPJ, CPF`). `null` em `Other` e quando o libxml não a informa |
+| `value` | `?string` | O valor recusado (`1712`) nas violações de valor; `null` em `MissingElement`, `UnexpectedElement` e `Other` |
+| `message` | `string` | Mensagem crua do libxml, para log |
+
+```php
+try {
+    $response = $client->emitir($dps);
+} catch (XsdValidationException $e) {
+    foreach ($e->violations as $violation) {
+        // $violation->path        'DPS/infDPS/serv/cServ/cTribNac'
+        // $violation->kind        XsdViolationKind::Pattern
+        // $violation->constraint  '[0-9]{6}'
+        // $violation->value       '1712'
+    }
+}
+```
+
+Em `MissingElement`, `element` e `path` são do elemento **pai**, a quem falta o
+filho listado em `constraint`. Em `UnexpectedElement` são do elemento fora de
+lugar — em geral porque falta o que deveria vir antes dele, que é o que
+`constraint` lista.
+
+O `path` segue o leiaute em uso: no `nt009` alguns grupos mudam de lugar (`CST` e
+`cClassTrib`, por exemplo, saem de `gIBSCBS`). As violações vêm na ordem do
+libxml. Fica fora de `violations` — e segue na mensagem — a recusa que o SDK não
+consegue situar, o que só acontece num documento com mais de 65 534 linhas.
 
 ## Renderização local do DANFSE
 

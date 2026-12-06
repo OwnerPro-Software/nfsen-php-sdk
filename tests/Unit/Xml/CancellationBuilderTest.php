@@ -2,7 +2,9 @@
 
 use OwnerPro\Nfsen\Enums\CodigoJustificativaCancelamento;
 use OwnerPro\Nfsen\Enums\EventoCancelamento;
+use OwnerPro\Nfsen\Enums\XsdViolationKind;
 use OwnerPro\Nfsen\Exceptions\NfseException;
+use OwnerPro\Nfsen\Exceptions\XsdValidationException;
 use OwnerPro\Nfsen\Support\XmlDocumentLoader;
 use OwnerPro\Nfsen\Support\XsdValidator;
 use OwnerPro\Nfsen\Xml\Builders\CancellationBuilder;
@@ -232,6 +234,24 @@ it('throws NfseException when descricao has 256 characters', function (): void {
         codigoMotivo: CodigoJustificativaCancelamento::ErroEmissao,
         descricao: str_repeat('A', 256),
     ))->toThrow(NfseException::class, 'O campo descricao deve ter entre 15 e 255 caracteres.');
+});
+
+it('throws XsdValidationException when the XSD refuses the pedRegEvento', function (): void {
+    $builder = new CancellationBuilder(makeXsdValidator());
+
+    expect(fn () => $builder->buildAndValidate(
+        tpAmb: 2,
+        verAplic: '',
+        dhEvento: '2026-03-01T10:00:00-03:00',
+        cnpjAutor: '12345678000195',
+        cpfAutor: null,
+        chNFSe: '12345678901234567890123456789012345678901234567890',
+        codigoMotivo: CodigoJustificativaCancelamento::ErroEmissao,
+        descricao: 'Erro na emissao da nota fiscal',
+    ))->toThrow(function (XsdValidationException $e): void {
+        expect($e->violations[0]->path)->toBe('pedRegEvento/infPedReg/verAplic')
+            ->and($e->violations[0]->kind)->toBe(XsdViolationKind::MinLength);
+    });
 });
 
 it('throws NfseException when scheme file does not exist', function (): void {

@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace OwnerPro\Nfsen\Support;
 
+use DOMDocument;
 use LibXMLError;
 use OwnerPro\Nfsen\Exceptions\NfseException;
+use OwnerPro\Nfsen\Exceptions\XsdValidationException;
 
 final readonly class XsdValidator
 {
@@ -28,6 +30,21 @@ final readonly class XsdValidator
             throw new NfseException('XML inválido: falha ao carregar documento.');
         }
 
+        $errors = $this->schemaErrors($doc, $xsdPath);
+
+        if ($errors === null) {
+            return;
+        }
+
+        throw new XsdValidationException(
+            'XML inválido: '.implode('; ', array_map(fn (LibXMLError $e): string => trim($e->message), $errors)),
+            $this->violations($doc, $xsdPath),
+        );
+    }
+
+    /** @return list<LibXMLError>|null null quando o schema aprova o documento */
+    private function schemaErrors(DOMDocument $doc, string $xsdPath): ?array
+    {
         $prev = libxml_use_internal_errors(true);
 
         try {
@@ -38,11 +55,14 @@ final readonly class XsdValidator
             libxml_use_internal_errors($prev);
         }
 
-        if (! $valid) {
-            $messages = array_map(fn (LibXMLError $e): string => trim($e->message), $errors);
-            throw new NfseException(
-                'XML inválido: '.implode('; ', $messages)
-            );
-        }
+        return $valid ? null : $errors;
+    }
+
+    /** @return list<XsdViolation> */
+    private function violations(DOMDocument $doc, string $xsdPath): array
+    {
+        $locator = new XsdViolationLocator($doc);
+
+        return $locator->locate($this->schemaErrors($locator->document, $xsdPath) ?? []);
     }
 }

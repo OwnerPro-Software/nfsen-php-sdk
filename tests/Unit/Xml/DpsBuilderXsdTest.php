@@ -1,6 +1,10 @@
 <?php
 
 use OwnerPro\Nfsen\Dps\DTO\DpsData;
+use OwnerPro\Nfsen\Dps\DTO\IBSCBS\GIBSCBS;
+use OwnerPro\Nfsen\Dps\DTO\IBSCBS\IBSCBS;
+use OwnerPro\Nfsen\Dps\DTO\IBSCBS\Trib as IbsCbsTrib;
+use OwnerPro\Nfsen\Dps\DTO\IBSCBS\Valores as IbsCbsValores;
 use OwnerPro\Nfsen\Dps\DTO\InfDPS\Subst;
 use OwnerPro\Nfsen\Dps\DTO\Serv\AtvEvento;
 use OwnerPro\Nfsen\Dps\DTO\Serv\CServ;
@@ -8,11 +12,18 @@ use OwnerPro\Nfsen\Dps\DTO\Serv\EndExt;
 use OwnerPro\Nfsen\Dps\DTO\Serv\EndSimples;
 use OwnerPro\Nfsen\Dps\DTO\Serv\InfoCompl;
 use OwnerPro\Nfsen\Dps\DTO\Serv\Serv;
+use OwnerPro\Nfsen\Dps\DTO\Shared\End;
+use OwnerPro\Nfsen\Dps\DTO\Shared\EndNac;
 use OwnerPro\Nfsen\Dps\DTO\Toma\Toma;
+use OwnerPro\Nfsen\Dps\Enums\IBSCBS\FinNFSe;
+use OwnerPro\Nfsen\Dps\Enums\IBSCBS\IndDest;
 use OwnerPro\Nfsen\Enums\CodigoJustificativaSubstituicao;
+use OwnerPro\Nfsen\Enums\XsdViolationKind;
 use OwnerPro\Nfsen\Exceptions\NfseException;
+use OwnerPro\Nfsen\Exceptions\XsdValidationException;
 use OwnerPro\Nfsen\Support\XmlDocumentLoader;
 use OwnerPro\Nfsen\Support\XsdValidator;
+use OwnerPro\Nfsen\Support\XsdViolation;
 use OwnerPro\Nfsen\Xml\DpsBuilder;
 
 covers(DpsBuilder::class);
@@ -48,6 +59,84 @@ it('buildAndValidate throws NfseException when XML loading fails', function (Dps
     expect(fn () => $builder->buildAndValidate($data))
         ->toThrow(NfseException::class, 'falha ao carregar documento');
 })->with('dpsData');
+
+function rejectDps(DpsData $data): XsdValidationException
+{
+    try {
+        (new DpsBuilder(makeXsdValidator()))->buildAndValidate($data);
+    } catch (XsdValidationException $e) {
+        return $e;
+    }
+
+    throw new LogicException('A DPS deveria ter sido reprovada pelo XSD.');
+}
+
+it('reports each field the XSD refuses in the DPS with path, kind, constraint and value', function () {
+    $data = new DpsData(
+        infDPS: makeInfDps(),
+        prest: makePrestadorCnpj(),
+        serv: new Serv(
+            cServ: new CServ(cTribNac: '1712', xDescServ: 'Serviço', cNBS: '123456789'),
+            cLocPrestacao: '3501608',
+        ),
+        valores: makeValoresMinimo(),
+        IBSCBS: new IBSCBS(
+            finNFSe: FinNFSe::Regular,
+            cIndOp: '010101',
+            indDest: IndDest::Tomador,
+            valores: new IbsCbsValores(
+                trib: new IbsCbsTrib(gIBSCBS: new GIBSCBS(CST: '000', cClassTrib: '000')),
+            ),
+        ),
+    );
+
+    expect(rejectDps($data)->violations)->toEqual([
+        new XsdViolation(
+            element: 'cTribNac',
+            attribute: null,
+            path: 'DPS/infDPS/serv/cServ/cTribNac',
+            kind: XsdViolationKind::Pattern,
+            constraint: '[0-9]{6}',
+            value: '1712',
+            message: "Element '{http://www.sped.fazenda.gov.br/nfse}cTribNac': [facet 'pattern'] The value '1712' is not accepted by the pattern '[0-9]{6}'.",
+        ),
+        new XsdViolation(
+            element: 'cClassTrib',
+            attribute: null,
+            path: 'DPS/infDPS/IBSCBS/valores/trib/gIBSCBS/cClassTrib',
+            kind: XsdViolationKind::Pattern,
+            constraint: '[0-9]{6}',
+            value: '000',
+            message: "Element '{http://www.sped.fazenda.gov.br/nfse}cClassTrib': [facet 'pattern'] The value '000' is not accepted by the pattern '[0-9]{6}'.",
+        ),
+    ]);
+});
+
+it('points at the tomador when its xCpl is refused and the intermediário has one too', function () {
+    $endereco = fn (string $xCpl): End => new End(
+        xLgr: 'Rua das Flores',
+        nro: '100',
+        xBairro: 'Centro',
+        endNac: new EndNac(cMun: '3501608', CEP: '13465000'),
+        xCpl: $xCpl,
+    );
+
+    $data = new DpsData(
+        infDPS: makeInfDps(),
+        prest: makePrestadorCnpj(),
+        serv: makeServicoMinimo(),
+        valores: makeValoresMinimo(),
+        toma: new Toma(xNome: 'Tomador Ltda', CNPJ: '11222333000181', end: $endereco('Conjunto 02 – Sala 01')),
+        interm: new Toma(xNome: 'Intermediária Ltda', CNPJ: '99888777000166', end: $endereco('Sala 02'), path: 'infDPS/interm'),
+    );
+
+    $violations = rejectDps($data)->violations;
+
+    expect($violations)->toHaveCount(1)
+        ->and($violations[0]->path)->toBe('DPS/infDPS/toma/end/xCpl')
+        ->and($violations[0]->kind)->toBe(XsdViolationKind::Pattern)
+        ->and($violations[0]->value)->toBe('Conjunto 02 – Sala 01');
+});
 
 it('validates DPS with atvEvento (idAtvEvt) against XSD', function () {
     $data = new DpsData(

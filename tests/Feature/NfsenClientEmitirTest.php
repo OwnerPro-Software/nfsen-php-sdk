@@ -17,6 +17,7 @@ use OwnerPro\Nfsen\Events\NfseRejected;
 use OwnerPro\Nfsen\Events\NfseRequested;
 use OwnerPro\Nfsen\Exceptions\IndeterminateResultException;
 use OwnerPro\Nfsen\Exceptions\NfseException;
+use OwnerPro\Nfsen\Exceptions\XsdValidationException;
 use OwnerPro\Nfsen\NfsenClient;
 use OwnerPro\Nfsen\Operations\NfseEmitter;
 use OwnerPro\Nfsen\Responses\ProcessingMessage;
@@ -518,7 +519,10 @@ it('emitir validates XML against XSD before sending', function () {
     $client = NfsenClient::for(makePfxContent(), 'secret', '9999999');
 
     expect(fn () => $client->emitir($data))
-        ->toThrow(NfseException::class, 'XML inválido');
+        ->toThrow(function (XsdValidationException $e): void {
+            expect($e->getMessage())->toStartWith('XML inválido: ')
+                ->and($e->violations[0]->path)->toBe('DPS/infDPS/serv/cServ/cTribNac');
+        });
 
     Http::assertNothingSent();
 });
