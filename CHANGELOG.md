@@ -16,6 +16,22 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
+- **O DANFSe passa a ser o v2.1, da NT 008 v1.03.01.** A v1.03, de 02/12/2026, corrigida pela v1.03.01 em 15/12/2026, redefine o DANFSe padrão. O SDK imprimia o v2.0, da v1.02. O que muda no documento:
+
+  - o cabeçalho diz "DANFSe v2.1";
+  - "Total Deduções/Reduções" vira "Total de Ajustes (Deduções/Reduções)"; "Exclusões e Reduções da Base de Cálculo" vira "Ajustes da Base de Cálculo"; "Base de Cálculo Após Exclusões e Reduções" vira "Base de Cálculo Após Ajustes";
+  - a linha do Simples Nacional do prestador ganha o campo "Reg. Apur. Tributária pelo SN para IBS/CBS", que sai com traço (ver abaixo);
+  - **Informações Complementares:** `Cod. Obra:` vira `Inf. Obra - Cód. Obra:`, e entram `Inf. Obra - CIB:`, `Inf. Obra - CEP:`, `Inf. Obra - CEP Ext.:`, `Inf. Imóvel - CIB:` e `Inf. Imóvel - CEP:` (notas 9 e 10); `Insc. Imob.:` passa a ler também a inscrição do grupo de obra. Quando o conjunto passa de 1997 caracteres, só o texto do contribuinte (`Inf. Cont.:`) é abreviado; antes o corte caía no fim, sobre os outros campos;
+  - **totais aproximados:** com `pTotTribSN`, a linha fixa passa a ser `Alíquota no Simples Nacional: 6,00%` (nota 12). Antes saía com três traços;
+  - **"Valor Líquido da NFS-e + IBS/CBS"** repete o valor líquido quando a DPS não traz o grupo `IBSCBS`. Antes saía com traço;
+  - **"Ajustes da Base de Cálculo"** soma `vAjusteBCIBSCBSComExt` e sai sem sinal quando a soma é negativa. `vCalcAjusteBCLocImoveis` deixa de entrar: a nota só o soma no DANFSe Especial.
+
+  `DanfseTotaisTributos` ganha a propriedade `simplesNacional` (`?string`). Os nomes das demais propriedades de `NfseData` não mudam.
+
+  **Fica para quando houver XSD:** os sete campos do Simples Nacional que a nota manda imprimir (`regApIBSCBSSN`, `cAtvSN` e o bloco "Simples Nacional") vêm de tags que nenhum pacote publicado traz. O primeiro sai com o traço da nota 14; a linha de `cAtvSN` e o bloco não são impressos, como a nota 6 permite para linha sem dado. O teste que confere a tabela da nota contra o XSD falha quando um pacote trouxer as tags. O DANFSe Especial (seção 3 da nota, subitens 99.02 a 99.05) não é gerado.
+
+  A referência em `storage/danfse/` e a tabela de `tests/fixtures/nt008/campos-2.4.5.json` passam a ser as da v1.03.01: 101 campos, 7 a mais. `tools/extract-nt008.py` passa a ler só a tabela principal de cada página e a emendar a célula que uma régua interna divide; sem isso a v1.03.01 saía com quatro células erradas. Sobre o PDF da v1.02, o extrator novo reproduz a tabela antiga e completa três células que saíam truncadas.
+
 - **O leiaute da NT 009 passa a ser o `v1.02`, com a SEFIN v2 da Produção.** As Releases 1, 2 e 3 da NT 009 entraram em produção em 08/12/2026 como leiaute **1.02**, num segundo ambiente que funciona em paralelo ao primeiro: `sefin.nfse.gov.br/v2` aceita só documentos 1.02, e os endereços de sempre seguem com o 1.01 "durante o período de transição". O leiaute opcional do SDK seguia o pacote de 24/11/2026, que ainda se declarava 1.01, e apontava para os endereços antigos: deixou de corresponder a qualquer ambiente.
 
   `Enums\Leiaute::Nt009` vira `Leiaute::V102` (`NFSE_LEIAUTE=v1.02`); o valor `nt009` continua aceito na configuração e equivale a `v1.02`. No leiaute `v1.02`, a DPS e o pedido de cancelamento saem com `versao="1.02"`, validados por `storage/schemes/v1.02/`, que é cópia sem alteração do pacote `esquemas-xsd-v1.02-20261208.zip` (idêntico, byte a byte, ao da Produção Restrita da mesma data), e em produção a emissão, a consulta e o cancelamento usam a SEFIN v2. A distribuição segue em `adn.nfse.gov.br`: o ADN v2 só recebe lotes e não tem rota para o contribuinte. O diretório `storage/schemes/nt009/` saiu. A Produção Restrita tem um endereço só, o mesmo nos dois leiautes, e o município com endereço próprio em `prefeituras.json` o mantém. `PrefeituraResolver` recebe o leiaute no construtor; `CancellationBuilder` também, e o cancelamento passa a ser validado pelo XSD do leiaute escolhido, e não mais sempre pelo `v1.01`. **O leiaute padrão segue `v1.01`, sem mudança em um byte do XML nem no endereço.**

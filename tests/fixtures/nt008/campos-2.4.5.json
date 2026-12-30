@@ -94,7 +94,7 @@
       "alt": 0.67,
       "larg": 5.09,
       "esq": 0.3,
-      "sup": 2.96
+      "sup": 2.27
     },
     {
       "bloco": "DADOS DA NFS-e",
@@ -147,7 +147,7 @@
     {
       "bloco": "DADOS DA NFS-e",
       "campo": "FINALIDADE",
-      "caminho": "NFSe/infNFSe/DPS/infDPS/IBSCBS/",
+      "caminho": "NFSe/infNFSe/DPS/infDPS/",
       "tag": "finNFSe",
       "obs": "Utilizar a descrição das opções",
       "tamanho": "40",
@@ -202,7 +202,7 @@
       "alt": 0.63,
       "larg": 10.19,
       "esq": 0.3,
-      "sup": 4.98
+      "sup": 4.99
     },
     {
       "bloco": "PRESTADOR / FORNECEDOR",
@@ -214,7 +214,7 @@
       "alt": 0.63,
       "larg": 5.09,
       "esq": 10.51,
-      "sup": 4.98
+      "sup": 4.99
     },
     {
       "bloco": "PRESTADOR / FORNECEDOR",
@@ -226,7 +226,7 @@
       "alt": 0.63,
       "larg": 5.09,
       "esq": 15.62,
-      "sup": 4.98
+      "sup": 4.99
     },
     {
       "bloco": "PRESTADOR / FORNECEDOR",
@@ -277,6 +277,18 @@
       "sup": 6.28
     },
     {
+      "bloco": "PRESTADOR / FORNECEDOR",
+      "campo": "REG. APUR. TRIBUTÁRIA PELO SN PARA IBS/CBS",
+      "caminho": "NFSe/infNFSe/DPS/infDPS/prest/regTrib/",
+      "tag": "regApIBSCBSSN",
+      "obs": "Leiaute prevê 3 opções, que são indicadas pelos números 1 a 3. Utilizar a descrição destas opções. Preencher com reticências (...), caso a descrição supere 37 caracteres. Ex.: IBS e CBS apurados pelo SN.",
+      "tamanho": "40",
+      "alt": 0.63,
+      "larg": 5.09,
+      "esq": 15.62,
+      "sup": 6.28
+    },
+    {
       "bloco": "TOMADOR / ADQUIRENTE",
       "campo": "CNPJ / CPF / NIF",
       "caminho": "NFSe/infNFSe/DPS/infDPS/toma/",
@@ -286,7 +298,7 @@
       "alt": 0.63,
       "larg": 5.09,
       "esq": 5.41,
-      "sup": 6.92
+      "sup": 6.93
     },
     {
       "bloco": "TOMADOR / ADQUIRENTE",
@@ -298,7 +310,7 @@
       "alt": 0.63,
       "larg": 5.09,
       "esq": 10.51,
-      "sup": 6.92
+      "sup": 6.93
     },
     {
       "bloco": "TOMADOR / ADQUIRENTE",
@@ -310,7 +322,7 @@
       "alt": 0.63,
       "larg": 5.09,
       "esq": 15.62,
-      "sup": 6.92
+      "sup": 6.93
     },
     {
       "bloco": "TOMADOR / ADQUIRENTE",
@@ -322,7 +334,7 @@
       "alt": 0.63,
       "larg": 10.19,
       "esq": 0.3,
-      "sup": 7.56
+      "sup": 7.57
     },
     {
       "bloco": "TOMADOR / ADQUIRENTE",
@@ -334,7 +346,7 @@
       "alt": 0.63,
       "larg": 5.09,
       "esq": 10.51,
-      "sup": 7.56
+      "sup": 7.57
     },
     {
       "bloco": "TOMADOR / ADQUIRENTE",
@@ -346,7 +358,7 @@
       "alt": 0.63,
       "larg": 5.09,
       "esq": 15.62,
-      "sup": 7.56
+      "sup": 7.57
     },
     {
       "bloco": "TOMADOR / ADQUIRENTE",
@@ -375,67 +387,67 @@
     {
       "bloco": "DESTINATÁRIO DA OPERAÇÃO",
       "campo": "CNPJ / CPF / NIF",
-      "caminho": "NFSe/infNFSe/DPS/infDPS/IBSCBS/dest/",
+      "caminho": "NFSe/infNFSe/DPS/infDPS/dest/",
       "tag": "CNPJ /CPF /NIF",
       "obs": "nn.nnn.nnn/nnnn-nn / nnn.nnn.nnn-nn / nnn",
       "tamanho": "18 / 14 /\n40",
       "alt": 0.63,
       "larg": 5.09,
       "esq": 5.41,
-      "sup": 8.86
+      "sup": 8.87
     },
     {
       "bloco": "DESTINATÁRIO DA OPERAÇÃO",
       "campo": "TELEFONE",
-      "caminho": "NFSe/infNFSe/DPS/infDPS/IBSCBS/dest/",
+      "caminho": "NFSe/infNFSe/DPS/infDPS/dest/",
       "tag": "fone",
       "obs": "",
       "tamanho": "20",
       "alt": 0.63,
       "larg": 5.09,
       "esq": 15.62,
-      "sup": 8.86
+      "sup": 8.87
     },
     {
       "bloco": "DESTINATÁRIO DA OPERAÇÃO",
       "campo": "NOME / NOME EMPRESARIAL",
-      "caminho": "NFSe/infNFSe/DPS/infDPS/IBSCBS/dest/",
+      "caminho": "NFSe/infNFSe/DPS/infDPS/dest/",
       "tag": "xNome",
       "obs": "Preencher com reticências (...), caso a descrição supere 77 caracteres.",
       "tamanho": "80",
       "alt": 0.63,
       "larg": 10.19,
       "esq": 0.3,
-      "sup": 9.5
+      "sup": 9.52
     },
     {
       "bloco": "DESTINATÁRIO DA OPERAÇÃO",
       "campo": "MUNICÍPIO / SIGLA UF",
-      "caminho": "NFSe/infNFSe/DPS/infDPS/IBSCBS/dest/end/endNac/ | NFSe/infNFSe/DPS/infDPS/IBSCBS/dest/end/endExt/",
+      "caminho": "NFSe/infNFSe/DPS/infDPS/dest/end/endNac/ | NFSe/infNFSe/DPS/infDPS/dest/end/endExt/",
       "tag": "cMun | xCidade",
       "obs": "Leiaute prevê a informação do código do município com 7 dígitos da Tabela do IBGE. Utilizar a descrição destes códigos. Concatenar o nome do município com a respectiva UF. Ex.: Município / UF.",
       "tamanho": "37",
       "alt": 0.63,
       "larg": 5.09,
       "esq": 10.51,
-      "sup": 9.5
+      "sup": 9.52
     },
     {
       "bloco": "DESTINATÁRIO DA OPERAÇÃO",
       "campo": "CÓDIGO IBGE / CEP",
-      "caminho": "NFSe/infNFSe/DPS/infDPS/IBSCBS/dest/end/endNac/ | NFSe/infNFSe/DPS/infDPS/IBSCBS/dest/end/endExt/",
+      "caminho": "NFSe/infNFSe/DPS/infDPS/dest/end/endNac/ | NFSe/infNFSe/DPS/infDPS/dest/end/endExt/",
       "tag": "cMun + CEP | cEndPost",
       "obs": "Concatenar os campos. Ex.: nnnnnnn / nn.nnn-nnn ou nnnnnnn / nnnnnnnnnnn (ext)",
       "tamanho": "21",
       "alt": 0.63,
       "larg": 5.09,
       "esq": 15.62,
-      "sup": 9.5
+      "sup": 9.52
     },
     {
       "bloco": "DESTINATÁRIO DA OPERAÇÃO",
       "campo": "ENDEREÇO",
-      "caminho": "NFSe/infNFSe/DPS/infDPS/IBSCBS/dest/end/",
+      "caminho": "NFSe/infNFSe/DPS/infDPS/dest/end/",
       "tag": "xLgr,nro,xCpl,xBairro",
       "obs": "Concatenar todos os campos do endereço. Ex.: ccc, ccc, ccc, ccc. Preencher com reticências (...), caso a descrição supere 77 caracteres. Nota 1",
       "tamanho": "80",
@@ -447,7 +459,7 @@
     {
       "bloco": "DESTINATÁRIO DA OPERAÇÃO",
       "campo": "E-MAIL",
-      "caminho": "NFSe/infNFSe/DPS/infDPS/IBSCBS/dest/",
+      "caminho": "NFSe/infNFSe/DPS/infDPS/dest/",
       "tag": "email",
       "obs": "Nota 1",
       "tamanho": "80",
@@ -466,7 +478,7 @@
       "alt": 0.63,
       "larg": 5.09,
       "esq": 5.41,
-      "sup": 10.8
+      "sup": 10.82
     },
     {
       "bloco": "INTERMEDIÁRIO DA OPERAÇÃO",
@@ -478,7 +490,7 @@
       "alt": 0.63,
       "larg": 5.09,
       "esq": 10.51,
-      "sup": 10.8
+      "sup": 10.82
     },
     {
       "bloco": "INTERMEDIÁRIO DA OPERAÇÃO",
@@ -490,7 +502,7 @@
       "alt": 0.63,
       "larg": 5.09,
       "esq": 15.62,
-      "sup": 10.8
+      "sup": 10.82
     },
     {
       "bloco": "INTERMEDIÁRIO DA OPERAÇÃO",
@@ -502,19 +514,19 @@
       "alt": 0.63,
       "larg": 10.19,
       "esq": 0.3,
-      "sup": 11.44
+      "sup": 11.46
     },
     {
       "bloco": "INTERMEDIÁRIO DA OPERAÇÃO",
       "campo": "MUNICÍPIO / SIGLA UF",
       "caminho": "NFSe/infNFSe/DPS/infDPS/interm/end/endNac/ | NFSe/infNFSe/DPS/infDPS/interm/end/endExt/",
       "tag": "cMun | xCidade",
-      "obs": "Leiaute prevê a informação do código do município com 7 dígitos da Tabela do IBGE. Utilizar a",
+      "obs": "Leiaute prevê a informação do código do município com 7 dígitos da Tabela do IBGE. Utilizar a descrição destes códigos. Concatenar o nome do município com a respectiva UF. Ex.: Município / UF.",
       "tamanho": "37",
       "alt": 0.63,
       "larg": 5.09,
       "esq": 10.51,
-      "sup": 11.44
+      "sup": 11.46
     },
     {
       "bloco": "INTERMEDIÁRIO DA OPERAÇÃO",
@@ -526,7 +538,7 @@
       "alt": 0.63,
       "larg": 5.09,
       "esq": 15.62,
-      "sup": 11.44
+      "sup": 11.46
     },
     {
       "bloco": "INTERMEDIÁRIO DA OPERAÇÃO",
@@ -538,7 +550,7 @@
       "alt": 0.63,
       "larg": 10.19,
       "esq": 0.3,
-      "sup": 12.09
+      "sup": 12.11
     },
     {
       "bloco": "INTERMEDIÁRIO DA OPERAÇÃO",
@@ -550,7 +562,7 @@
       "alt": 0.63,
       "larg": 10.19,
       "esq": 10.51,
-      "sup": 12.09
+      "sup": 12.11
     },
     {
       "bloco": "SERVIÇO PRESTADO",
@@ -562,7 +574,7 @@
       "alt": 0.63,
       "larg": 5.09,
       "esq": 5.41,
-      "sup": 12.74
+      "sup": 12.75
     },
     {
       "bloco": "SERVIÇO PRESTADO",
@@ -574,7 +586,7 @@
       "alt": 0.63,
       "larg": 5.09,
       "esq": 10.51,
-      "sup": 12.74
+      "sup": 12.75
     },
     {
       "bloco": "SERVIÇO PRESTADO",
@@ -586,7 +598,7 @@
       "alt": 0.63,
       "larg": 5.09,
       "esq": 15.62,
-      "sup": 12.74
+      "sup": 12.75
     },
     {
       "bloco": "SERVIÇO PRESTADO",
@@ -598,7 +610,19 @@
       "alt": 0.38,
       "larg": 20.4,
       "esq": 0.3,
-      "sup": 13.39
+      "sup": 13.4
+    },
+    {
+      "bloco": "SERVIÇO PRESTADO",
+      "campo": "CÓDIGO DA ATIVIDADE DO SIMPLES NACIONAL",
+      "caminho": "NFSe/infNFSe/DPS/infDPS/serv/cServ/",
+      "tag": "cAtvSN",
+      "obs": "Leiaute prevê 9 opções, que são indicadas pelos números 07 a 14 e 99. Utilizar a descrição destas opções. Utilizar reticências (...), caso a descrição supere 167 caracteres. Nota 6",
+      "tamanho": "170",
+      "alt": 0.63,
+      "larg": 20.4,
+      "esq": 0.3,
+      "sup": 13.8
     },
     {
       "bloco": "SERVIÇO PRESTADO",
@@ -610,7 +634,7 @@
       "alt": 0.63,
       "larg": 20.4,
       "esq": 0.3,
-      "sup": 13.79
+      "sup": 14.46
     },
     {
       "bloco": "TRIBUTAÇÃO MUNICIPAL (ISSQN)",
@@ -622,7 +646,7 @@
       "alt": 0.63,
       "larg": 5.09,
       "esq": 0.3,
-      "sup": 14.43
+      "sup": 15.1
     },
     {
       "bloco": "TRIBUTAÇÃO MUNICIPAL (ISSQN)",
@@ -634,103 +658,103 @@
       "alt": 0.63,
       "larg": 10.19,
       "esq": 5.41,
-      "sup": 14.43
+      "sup": 15.1
     },
     {
       "bloco": "TRIBUTAÇÃO MUNICIPAL (ISSQN)",
       "campo": "REGIME ESPECIAL DE TRIBUTAÇÃO DO ISSQN",
       "caminho": "NFSe/infNFSe/DPS/infDPS/prest/regTrib/",
       "tag": "regEspTrib",
-      "obs": "Leiaute prevê 8 opções, que são indicadas pelos números 0 a 6 e 9. Utilizar a descrição destas opções. Ex.: Estimativa. Nota 5",
+      "obs": "Leiaute prevê 8 opções, que são indicadas pelos números 0 a 6 e 9. Utilizar a descrição destas opções. Ex.: Estimativa. Nota 6",
       "tamanho": "27",
       "alt": 0.63,
       "larg": 5.09,
       "esq": 0.3,
-      "sup": 15.08
+      "sup": 15.1
     },
     {
       "bloco": "TRIBUTAÇÃO MUNICIPAL (ISSQN)",
       "campo": "TIPO DE IMUNIDADE DO ISSQN",
       "caminho": "NFSe/infNFSe/DPS/infDPS/valores/trib/tribMun/",
       "tag": "tpImunidade",
-      "obs": "Leiaute prevê 5 opções, que são indicadas pelos números 1 a 5. Utilizar a descrição destas opções. Utilizar reticências (...), caso a descrição supere 37 caracteres. Ex.: Livros, jornais, periódicos e o papel... Nota 5",
+      "obs": "Leiaute prevê 5 opções, que são indicadas pelos números 1 a 5. Utilizar a descrição destas opções. Utilizar reticências (...), caso a descrição supere 37 caracteres. Ex.: Livros, jornais, periódicos e o papel... Nota 6",
       "tamanho": "40",
       "alt": 0.63,
       "larg": 5.09,
       "esq": 5.41,
-      "sup": 15.08
+      "sup": 15.74
     },
     {
       "bloco": "TRIBUTAÇÃO MUNICIPAL (ISSQN)",
       "campo": "SUSPENSÃO DA EXIGIBILIDADE DO ISSQN",
       "caminho": "NFSe/infNFSe/DPS/infDPS/valores/trib/tribMun/exigSusp/",
       "tag": "tpSusp",
-      "obs": "Se for o caso, utilizar as seguintes descrições: Exigibilidade Suspensa por Decisão Judicial; Exigibilidade Suspensa por Processo Administrativo. Preencher com reticências (...), caso a descrição supere 37 caracteres. Nota 5",
+      "obs": "Se for o caso, utilizar as seguintes descrições: Exigibilidade Suspensa por Decisão Judicial; Exigibilidade Suspensa por Processo Administrativo. Preencher com reticências (...), caso a descrição supere 37 caracteres. Nota 6",
       "tamanho": "40",
       "alt": 0.63,
       "larg": 5.09,
       "esq": 10.51,
-      "sup": 15.08
+      "sup": 15.74
     },
     {
       "bloco": "TRIBUTAÇÃO MUNICIPAL (ISSQN)",
       "campo": "NÚMERO PROCESSO SUSPENSÃO",
       "caminho": "NFSe/infNFSe/DPS/infDPS/valores/trib/tribMun/exigSusp/",
       "tag": "nProcesso",
-      "obs": "Nota 5",
+      "obs": "Nota 6",
       "tamanho": "30",
       "alt": 0.63,
       "larg": 5.09,
       "esq": 15.62,
-      "sup": 15.08
+      "sup": 15.74
     },
     {
       "bloco": "TRIBUTAÇÃO MUNICIPAL (ISSQN)",
       "campo": "BENEFÍCIO MUNICIPAL",
       "caminho": "NFSe/infNFSe/valores/",
       "tag": "tpBM",
-      "obs": "Leiaute prevê 4 opções, que são indicadas pelos números 1 e 4. Utilizar a descrição destas opções. Ex.: Isenção. Nota 5",
+      "obs": "Leiaute prevê 4 opções, que são indicadas pelos números 1 a 4. Utilizar a descrição destas opções. Ex.: Isenção. Nota 6",
       "tamanho": "40",
       "alt": 0.63,
       "larg": 5.09,
       "esq": 0.3,
-      "sup": 15.73
+      "sup": 16.4
     },
     {
       "bloco": "TRIBUTAÇÃO MUNICIPAL (ISSQN)",
       "campo": "CÁLCULO DO BM",
       "caminho": "NFSe/infNFSe/valores/ | NFSe/infNFSe/DPS/infDPS/valores/trib/tribMun/BM/",
       "tag": "vCalcBM | vRedBCBM",
-      "obs": "Nota 5",
+      "obs": "Nota 6",
       "tamanho": "1-15V2",
       "alt": 0.63,
       "larg": 5.09,
       "esq": 5.41,
-      "sup": 15.73
+      "sup": 16.4
     },
     {
       "bloco": "TRIBUTAÇÃO MUNICIPAL (ISSQN)",
-      "campo": "TOTAL DEDUÇÕES/REDUÇÕES",
-      "caminho": "NFSe/infNFSe/DPS/infDPS/valores/vDedRed/ | NFSe/infNFSe/valores/ +NFSe/infNFSe/IBSCBS/valores/",
-      "tag": "vDR | vCalcDR + vCalcReeRepRes",
-      "obs": "Nota 5",
+      "campo": "TOTAL DE AJUSTES (DEDUÇÕES/REDUÇÕES)",
+      "caminho": "NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/ + NFSe/infNFSe/valores/",
+      "tag": "vAjusteBCISSQN + vCalcAjusteBCISSQN",
+      "obs": "Nota 6",
       "tamanho": "1-15V2",
       "alt": 0.63,
       "larg": 5.09,
       "esq": 10.51,
-      "sup": 15.73
+      "sup": 16.4
     },
     {
       "bloco": "TRIBUTAÇÃO MUNICIPAL (ISSQN)",
       "campo": "DESCONTO INCONDICIONADO",
       "caminho": "NFSe/infNFSe/DPS/infDPS/valores/vDescCondIncond/",
       "tag": "vDescIncond",
-      "obs": "Nota 5",
+      "obs": "Nota 6",
       "tamanho": "1-15V2",
       "alt": 0.63,
       "larg": 5.09,
       "esq": 15.62,
-      "sup": 15.73
+      "sup": 16.4
     },
     {
       "bloco": "TRIBUTAÇÃO MUNICIPAL (ISSQN)",
@@ -742,7 +766,7 @@
       "alt": 0.63,
       "larg": 5.09,
       "esq": 0.3,
-      "sup": 16.37
+      "sup": 17.04
     },
     {
       "bloco": "TRIBUTAÇÃO MUNICIPAL (ISSQN)",
@@ -754,7 +778,7 @@
       "alt": 0.63,
       "larg": 5.09,
       "esq": 5.41,
-      "sup": 16.37
+      "sup": 17.04
     },
     {
       "bloco": "TRIBUTAÇÃO MUNICIPAL (ISSQN)",
@@ -766,7 +790,7 @@
       "alt": 0.63,
       "larg": 5.09,
       "esq": 10.51,
-      "sup": 16.37
+      "sup": 17.04
     },
     {
       "bloco": "TRIBUTAÇÃO MUNICIPAL (ISSQN)",
@@ -774,11 +798,11 @@
       "caminho": "NFSe/infNFSe/valores/",
       "tag": "vISSQN",
       "obs": "",
-      "tamanho": "1-2V2",
+      "tamanho": "1-15V2",
       "alt": 0.63,
       "larg": 5.09,
       "esq": 15.62,
-      "sup": 16.37
+      "sup": 17.04
     },
     {
       "bloco": "TRIBUTAÇÃO FEDERAL (EXCETO CBS)",
@@ -790,7 +814,7 @@
       "alt": 0.63,
       "larg": 5.09,
       "esq": 5.41,
-      "sup": 17.02
+      "sup": 17.69
     },
     {
       "bloco": "TRIBUTAÇÃO FEDERAL (EXCETO CBS)",
@@ -802,19 +826,19 @@
       "alt": 0.63,
       "larg": 5.09,
       "esq": 10.51,
-      "sup": 17.02
+      "sup": 17.69
     },
     {
       "bloco": "TRIBUTAÇÃO FEDERAL (EXCETO CBS)",
       "campo": "CONTRIBUIÇÕES SOCIAIS - RETIDAS",
-      "caminho": "NFSe/infNFSe/DPS/infDPS/valores/trib/tribFed/ | NFSe/infNFSe/DPS/infDPS/valores/trib/tribFed/ +NFSe/infNFSe/DPS/infDPS/valores/trib/tribFed/piscofins/ +NFSe/infNFSe/DPS/infDPS/valores/trib/tribFed/piscofins/",
+      "caminho": "NFSe/infNFSe/DPS/infDPS/valores/trib/tribFed/ | NFSe/infNFSe/DPS/infDPS/valores/trib/tribFed/ + NFSe/infNFSe/DPS/infDPS/valores/trib/tribFed/piscofins/ + NFSe/infNFSe/DPS/infDPS/valores/trib/tribFed/piscofins/",
       "tag": "vRetCSLL | vRetCSLL + vPis + vCofins",
       "obs": "Quando tpRetPisCofins = 1 (PIS/COFINS Retido), este campo retornará o somatório dos valores informados nos campos vRetCSLL ,vPis e vCofins. Nos demais casos, o campo retornará o valor informado em vRetCSLL.",
       "tamanho": "1-15V2",
       "alt": 0.63,
       "larg": 5.09,
       "esq": 15.62,
-      "sup": 17.02
+      "sup": 17.69
     },
     {
       "bloco": "TRIBUTAÇÃO FEDERAL (EXCETO CBS)",
@@ -826,7 +850,7 @@
       "alt": 0.63,
       "larg": 5.09,
       "esq": 0.3,
-      "sup": 17.67
+      "sup": 18.34
     },
     {
       "bloco": "TRIBUTAÇÃO FEDERAL (EXCETO CBS)",
@@ -838,59 +862,59 @@
       "alt": 0.63,
       "larg": 5.09,
       "esq": 5.41,
-      "sup": 17.67
+      "sup": 18.34
     },
     {
       "bloco": "TRIBUTAÇÃO FEDERAL (EXCETO CBS)",
       "campo": "DESCRIÇÃO CONTRIB. SOCIAIS - RETIDAS",
       "caminho": "NFSe/infNFSe/DPS/infDPS/valores/trib/tribFed/piscofins/",
       "tag": "tpRetPisCofins",
-      "obs": "Leiaute prevê 10 opções, que são indicadas pelos números 1 a 9. Utilizar a descrição destas opções. Ex.: PIS/COFINS/CSLL Não Retido. Nota 6",
+      "obs": "Leiaute prevê 10 opções, que são indicadas pelos números 1 a 9. Utilizar a descrição destas opções. Ex.: PIS/COFINS/CSLL Não Retido. Nota 7",
       "tamanho": "35",
       "alt": 0.63,
       "larg": 10.19,
       "esq": 10.51,
-      "sup": 17.67
+      "sup": 18.34
     },
     {
       "bloco": "TRIBUTAÇÃO IBS / CBS",
       "campo": "CST / CCLASSTRIB",
-      "caminho": "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/trib/gIBSCBS/",
+      "caminho": "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/trib/",
       "tag": "CST + cClassTrib",
       "obs": "nnn / nnnnnn",
       "tamanho": "12",
       "alt": 0.63,
       "larg": 5.09,
       "esq": 5.41,
-      "sup": 18.32
+      "sup": 18.99
     },
     {
       "bloco": "TRIBUTAÇÃO IBS / CBS",
       "campo": "INDICADOR DE OPERAÇÃO / CÓDIGO IBGE INCIDÊNCIA / MUNICÍPIO INCIDÊNCIA / SIGLA UF",
       "caminho": "NFSe/infNFSe/DPS/infDPS/IBSCBS/ + NFSe/infNFSe/IBSCBS/ + NFSe/infNFSe/IBSCBS/",
-      "tag": "cIndOp",
+      "tag": "cIndOp + cLocalidadeIncid + xLocalidadeIncid +",
       "obs": "Concatenar todos os campos: nnnnnn / nnnnnnn / ccc / CC. Concatenar o nome do município com a respectiva UF da Tabela do IBGE. Ex.: Município / UF.",
       "tamanho": "56",
       "alt": 0.63,
       "larg": 10.19,
       "esq": 10.51,
-      "sup": 18.32
+      "sup": 18.99
     },
     {
       "bloco": "TRIBUTAÇÃO IBS / CBS",
-      "campo": "EXCLUSÕES E REDUÇÕES DA BASE DE CÁLCULO",
-      "caminho": "NFSe/infNFSe/DPS/infDPS/valores/vDescCondIncond/ + NFSe/infNFSe/IBSCBS/valores/ + NFSe/infNFSe/valores/ + NFSe/infNFSe/DPS/infDPS/valores/trib/tribFed/piscofins/ + NFSe/infNFSe/DPS/infDPS/valores/trib/tribFed/piscofins/",
-      "tag": "vDescIncond + vCalcReeRepRes + vISSQN + vPIS + vCOFINS",
-      "obs": "Somatório de todos estes campos.",
+      "campo": "AJUSTES DA BASE DE CÁLCULO",
+      "caminho": "NFSe/infNFSe/DPS/infDPS/valores/vDescCondIncond/ + NFSe/infNFSe/IBSCBS/valores/ + NFSe/infNFSe/valores/ + NFSe/infNFSe/DPS/infDPS/valores/trib/tribFed/piscofins/ + NFSe/infNFSe/DPS/infDPS/valores/trib/tribFed/piscofins/ + NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/",
+      "tag": "vDescIncond + vCalcAjusteBCIBSCBS + vISSQN + vPIS + vCOFINS + (vAjusteBCIBSCBSComExt)",
+      "obs": "Somatório de todos estes campos. O resultado do somatório dos componentes deste campo poderá ser positivo ou negativo, em decorrência da inclusão da tag \"vAjusteBCIBSCBSComExt\". No entanto, independentemente de o valor apurado ser positivo ou negativo, deverá ser apresentado no DANFSe sem a respectiva indicação do sinal algébrico.",
       "tamanho": "1-15V2",
       "alt": 0.63,
       "larg": 5.09,
       "esq": 0.3,
-      "sup": 18.96
+      "sup": 19.63
     },
     {
       "bloco": "TRIBUTAÇÃO IBS / CBS",
-      "campo": "BASE DE CÁLCULO APÓS EXCLUSÕES E REDUÇÕES",
+      "campo": "BASE DE CÁLCULO APÓS AJUSTES",
       "caminho": "NFSe/infNFSe/IBSCBS/valores/",
       "tag": "vBC",
       "obs": "",
@@ -898,31 +922,31 @@
       "alt": 0.63,
       "larg": 5.09,
       "esq": 5.41,
-      "sup": 18.96
+      "sup": 19.63
     },
     {
       "bloco": "TRIBUTAÇÃO IBS / CBS",
       "campo": "RED. ALÍQUOTA IBS / RED. ALÍQUOTA CBS",
-      "caminho": "NFSe/infNFSe/IBSCBS/valores/uf/ +NFSe/infNFSe/IBSCBS/valores/mun/",
+      "caminho": "NFSe/infNFSe/IBSCBS/valores/uf/ + NFSe/infNFSe/IBSCBS/valores/mun/ + NFSe/infNFSe/IBSCBS/valores/fed/",
       "tag": "pRedAliqUF + pRedAliqMun + pRedAliqCBS",
       "obs": "% / % / %",
       "tamanho": "1-2V2 /\n1-2V2 /\n1-2V2",
       "alt": 0.63,
       "larg": 5.09,
       "esq": 10.51,
-      "sup": 18.96
+      "sup": 19.63
     },
     {
       "bloco": "TRIBUTAÇÃO IBS / CBS",
       "campo": "ALÍQUOTA - IBS UF / IBS MUN",
-      "caminho": "NFSe/infNFSe/IBSCBS/valores/uf/ +NFSe/infNFSe/IBSCBS/valores/mun/",
+      "caminho": "NFSe/infNFSe/IBSCBS/valores/uf/ + NFSe/infNFSe/IBSCBS/valores/mun/",
       "tag": "pIBSUF + pIBSMun",
       "obs": "% / %",
       "tamanho": "1-2V2 /\n1-2V2",
       "alt": 0.63,
       "larg": 5.09,
       "esq": 15.62,
-      "sup": 18.96
+      "sup": 19.63
     },
     {
       "bloco": "TRIBUTAÇÃO IBS / CBS",
@@ -934,7 +958,7 @@
       "alt": 0.63,
       "larg": 5.09,
       "esq": 0.3,
-      "sup": 19.61
+      "sup": 20.28
     },
     {
       "bloco": "TRIBUTAÇÃO IBS / CBS",
@@ -946,7 +970,7 @@
       "alt": 0.63,
       "larg": 5.09,
       "esq": 5.41,
-      "sup": 19.61
+      "sup": 20.28
     },
     {
       "bloco": "TRIBUTAÇÃO IBS / CBS",
@@ -958,7 +982,7 @@
       "alt": 0.63,
       "larg": 5.09,
       "esq": 10.51,
-      "sup": 19.61
+      "sup": 20.28
     },
     {
       "bloco": "TRIBUTAÇÃO IBS / CBS",
@@ -970,7 +994,7 @@
       "alt": 0.63,
       "larg": 5.09,
       "esq": 15.62,
-      "sup": 19.61
+      "sup": 20.28
     },
     {
       "bloco": "TRIBUTAÇÃO IBS / CBS",
@@ -982,7 +1006,7 @@
       "alt": 0.63,
       "larg": 5.09,
       "esq": 0.3,
-      "sup": 20.26
+      "sup": 20.93
     },
     {
       "bloco": "TRIBUTAÇÃO IBS / CBS",
@@ -994,7 +1018,7 @@
       "alt": 0.63,
       "larg": 5.09,
       "esq": 5.41,
-      "sup": 20.26
+      "sup": 20.93
     },
     {
       "bloco": "TRIBUTAÇÃO IBS / CBS",
@@ -1006,7 +1030,7 @@
       "alt": 0.63,
       "larg": 5.09,
       "esq": 10.51,
-      "sup": 20.26
+      "sup": 20.93
     },
     {
       "bloco": "TRIBUTAÇÃO IBS / CBS",
@@ -1018,7 +1042,67 @@
       "alt": 0.63,
       "larg": 5.09,
       "esq": 15.62,
-      "sup": 20.26
+      "sup": 20.93
+    },
+    {
+      "bloco": "SIMPLES NACIONAL",
+      "campo": "RECEITA BRUTA NO SIMPLES NACIONAL",
+      "caminho": "NFSe/infNFSe/IBSCBS/valores/",
+      "tag": "vReceitaBrutaSN",
+      "obs": "Nota 5",
+      "tamanho": "1-15V2",
+      "alt": 0.63,
+      "larg": 5.09,
+      "esq": 5.41,
+      "sup": 21.57
+    },
+    {
+      "bloco": "SIMPLES NACIONAL",
+      "campo": "ALÍQ. TOTAL DO IBS NO SIMPLES NACIONAL",
+      "caminho": "NFSe/infNFSe/IBSCBS/totCIBS/gTribSN/",
+      "tag": "pIBSSN",
+      "obs": "Nota 5 e Nota 6",
+      "tamanho": "1-2V2",
+      "alt": 0.63,
+      "larg": 5.09,
+      "esq": 0.3,
+      "sup": 22.22
+    },
+    {
+      "bloco": "SIMPLES NACIONAL",
+      "campo": "VALOR APURADO DO IBS NO SIMPLES NACIONAL",
+      "caminho": "NFSe/infNFSe/IBSCBS/totCIBS/gTribSN/",
+      "tag": "vIBSSN",
+      "obs": "Nota 5 e Nota 6",
+      "tamanho": "1-15V2",
+      "alt": 0.63,
+      "larg": 5.09,
+      "esq": 5.41,
+      "sup": 22.22
+    },
+    {
+      "bloco": "SIMPLES NACIONAL",
+      "campo": "ALÍQ. DA CBS NO SIMPLES NACIONAL",
+      "caminho": "NFSe/infNFSe/IBSCBS/totCIBS/gTribSN/",
+      "tag": "pCBSSN",
+      "obs": "Nota 5 e Nota 6",
+      "tamanho": "1-2V2",
+      "alt": 0.63,
+      "larg": 5.09,
+      "esq": 10.51,
+      "sup": 22.22
+    },
+    {
+      "bloco": "SIMPLES NACIONAL",
+      "campo": "VALOR APURADO DA CBS NO SIMPLES NACIONAL",
+      "caminho": "NFSe/infNFSe/IBSCBS/totCIBS/gTribSN/",
+      "tag": "vCBSSN",
+      "obs": "Nota 5 e Nota 6",
+      "tamanho": "1-15V2",
+      "alt": 0.63,
+      "larg": 5.09,
+      "esq": 15.62,
+      "sup": 22.22
     },
     {
       "bloco": "VALOR TOTAL DA NFS-E",
@@ -1030,7 +1114,7 @@
       "alt": 0.67,
       "larg": 5.09,
       "esq": 5.41,
-      "sup": 20.9
+      "sup": 22.87
     },
     {
       "bloco": "VALOR TOTAL DA NFS-E",
@@ -1042,7 +1126,7 @@
       "alt": 0.67,
       "larg": 5.09,
       "esq": 10.51,
-      "sup": 20.9
+      "sup": 22.87
     },
     {
       "bloco": "VALOR TOTAL DA NFS-E",
@@ -1054,7 +1138,7 @@
       "alt": 0.67,
       "larg": 5.09,
       "esq": 15.62,
-      "sup": 20.9
+      "sup": 22.87
     },
     {
       "bloco": "VALOR TOTAL DA NFS-E",
@@ -1066,7 +1150,7 @@
       "alt": 0.67,
       "larg": 5.09,
       "esq": 0.3,
-      "sup": 21.59
+      "sup": 23.56
     },
     {
       "bloco": "VALOR TOTAL DA NFS-E",
@@ -1078,7 +1162,7 @@
       "alt": 0.67,
       "larg": 5.09,
       "esq": 5.41,
-      "sup": 21.59
+      "sup": 23.56
     },
     {
       "bloco": "VALOR TOTAL DA NFS-E",
@@ -1090,43 +1174,43 @@
       "alt": 0.67,
       "larg": 5.09,
       "esq": 10.51,
-      "sup": 21.59
+      "sup": 23.56
     },
     {
       "bloco": "VALOR TOTAL DA NFS-E",
       "campo": "VALOR LÍQUIDO DA NFS-e + IBS/CBS",
       "caminho": "NFSe/infNFSe/IBSCBS/totCIBS/",
       "tag": "vTotNF",
-      "obs": "",
+      "obs": "Se o grupo \"IBSCBS\" (NFSe/infNFSe/DPS/infDPS/) não for informado na DPS, então este campo do DANFSe refletirá o valor gerado em \"vLiq\" na NFS-e.",
       "tamanho": "1-15V2",
       "alt": 0.67,
       "larg": 5.09,
       "esq": 15.62,
-      "sup": 21.59
+      "sup": 23.56
     },
     {
       "bloco": "INFORMAÇÕES COMPLEMENTARES",
       "campo": "INFORMAÇÕES COMPLEMENTARES",
-      "caminho": "NFSe/infNFSe/DPS/infDPS/serv/infoCompl/ + NFSe/infNFSe/DPS/infDPS/subst + NFSe/infNFSe/DPS/infDPS/serv/infoCompl/ + NFSe/infNFSe/DPS/infDPS/serv/obra/ + NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel/ + NFSe/infNFSe/DPS/infDPS/serv/atvEvento/ + NFSe/infNFSe/DPS/infDPS/serv/infoCompl/ + NFSe/infNFSe/DPS/infDPS/serv/infoCompl/ + NFSe/infNFSe/DPS/infDPS/serv/infoCompl/gItemPed/ + NFSe/infNFSe/ + NFSe/infNFSe/DPS/infDPS/valores/trib/totTrib/vTotTrib/ | NFSe/infNFSe/DPS/infDPS/valores/trib/totTrib/pTotTrib/",
-      "tag": "xInfComp + chSubstda + docRef + cObra + inscImobFisc + idAtvEvt + idDocTec + xPed + xItemPed + xOutInf + vTotTribFed,vTotTribEst evTotTribMu | pTotTribFed,pTotTribEst epTotTribMu",
-      "obs": "União de todos os campos de informações complementares. As informações devem ser descritas e dispostas na seguinte ordem: Inf. Cont.:; NFS-e Subst.: (Nota 7); Doc. Ref.:; Cod. Obra: (Nota 8); Insc. Imob.: (Nota 8); Cod. Evt.: (Nota 9); Doc. Tec.:; Núm. Ped.:; Item Ped.:; Inf. A. T. Mun.:; Obrigatoriamente, deve-se constar a informação de Totais Aproximados dos Tributos (Nota 10). As informações devem ser separadas por pipes ( | ). Utilizar reticências (...), caso a descrição supere 1997 caracteres, sem prejuízo à linha de “Totais Aproximados dos Tributos”, que é fixa.",
+      "caminho": "NFSe/infNFSe/DPS/infDPS/serv/infoCompl/ + NFSe/infNFSe/DPS/infDPS/subst + NFSe/infNFSe/DPS/infDPS/serv/infoCompl/ + NFSe/infNFSe/DPS/infDPS/serv/obra/ + NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel/ + NFSe/infNFSe/DPS/infDPS/serv/atvEvento/ + NFSe/infNFSe/DPS/infDPS/serv/infoCompl/ + NFSe/infNFSe/DPS/infDPS/serv/infoCompl/ + NFSe/infNFSe/DPS/infDPS/serv/infoCompl/gItemPed/ + NFSe/infNFSe/ + NFSe/infNFSe/DPS/infDPS/valores/trib/totTrib/vTotTrib/ | NFSe/infNFSe/DPS/infDPS/valores/trib/totTrib/pTotTrib/ | NFSe/infNFSe/DPS/infDPS/valores/trib/totTrib/",
+      "tag": "xInfComp + chSubstda + docRef + cObra | cCIB | CEP | cEndPost + inscImobFisc + cCIB | CEP + inscImobFisc + idAtvEvt + idDocTec + xPed + xItemPed + xOutInf + vTotTribFed,vTotTribEst evTotTribMun | pTotTribFed,pTotTribEst epTotTribMun | pTotTribSN",
+      "obs": "União de todos os campos de informações complementares. As informações devem ser descritas e dispostas na seguinte ordem: Inf. Cont.:; NFS-e Subst.: (Nota 8); Doc. Ref.:; Inf. Obra: (Nota 9); Inf. Imóvel: (Nota 10); Insc. Imob.: (Nota 9 e Nota 10); Cod. Evt.: (Nota 11); Doc. Tec.:; Núm. Ped.:; Item Ped.:; Inf. A. T. Mun.:; Obrigatoriamente, deve-se constar a informação de Totais Aproximados dos Tributos (Nota 12). As informações devem ser separadas por pipes ( | ). Todos os campos de informações complementares, se preenchidos, devem ser exibidos por completo, salvo o campo \"xInfCom\", que deve ser abreviado priorizando os demais. Utilizar reticências (...), caso a descrição supere 1997 caracteres, sem prejuízo à linha de “Totais Aproximados dos Tributos”, que é fixa.",
       "tamanho": "2000",
       "alt": 0.39,
       "larg": 20.4,
       "esq": 0.3,
-      "sup": 22.68
+      "sup": 24.65
     },
     {
       "bloco": "IDENTIFICAÇÃO E ASSINATURA",
       "campo": "Nº NFS-E / CHAVE NFS-E",
       "caminho": "NFSe/infNFSe/",
-      "tag": "nNFSe +",
+      "tag": "nNFSe + id",
       "obs": "Informar o id da NFS-e sem o prefixo \"NFS\". Ex.: nnn / nnn",
       "tamanho": "66",
       "alt": 0.67,
       "larg": 10.19,
       "esq": 10.51,
-      "sup": 28.1
+      "sup": 28.14
     }
   ],
   "blocos": [
@@ -1137,7 +1221,7 @@
       "sup": 0.3
     },
     {
-      "bloco": "LOGOMARCA DA NFSe",
+      "bloco": "LOGOMARCA DA NFS-e",
       "alt": 0.85,
       "larg": 4.0,
       "sup": 0.44
@@ -1182,73 +1266,79 @@
       "bloco": "TOMADOR / ADQUIRENTE",
       "alt": 0.63,
       "larg": 5.09,
-      "sup": 6.92
+      "sup": 6.93
     },
     {
       "bloco": "DESTINATÁRIO DA OPERAÇÃO",
       "alt": 0.63,
       "larg": 5.09,
-      "sup": 8.86
+      "sup": 8.87
     },
     {
       "bloco": "INTERMEDIÁRIO DA OPERAÇÃO",
       "alt": 0.63,
       "larg": 5.09,
-      "sup": 10.8
+      "sup": 10.82
     },
     {
       "bloco": "SERVIÇO PRESTADO",
       "alt": 0.63,
       "larg": 5.09,
-      "sup": 12.74
+      "sup": 12.75
     },
     {
       "bloco": "TRIBUTAÇÃO MUNICIPAL (ISSQN)",
       "alt": 0.63,
       "larg": 5.09,
-      "sup": 14.43
+      "sup": 15.1
     },
     {
       "bloco": "TRIBUTAÇÃO FEDERAL (EXCETO CBS)",
       "alt": 0.63,
       "larg": 5.09,
-      "sup": 17.02
+      "sup": 17.69
     },
     {
       "bloco": "TRIBUTAÇÃO IBS / CBS",
       "alt": 0.63,
       "larg": 5.09,
-      "sup": 18.32
+      "sup": 18.99
+    },
+    {
+      "bloco": "SIMPLES NACIONAL",
+      "alt": 0.63,
+      "larg": 5.09,
+      "sup": 21.57
     },
     {
       "bloco": "VALOR TOTAL DA NFS-E",
       "alt": 0.67,
       "larg": 5.09,
-      "sup": 20.9
+      "sup": 22.87
     },
     {
       "bloco": "INFORMAÇÕES COMPLEMENTARES",
       "alt": 0.39,
       "larg": 20.4,
-      "sup": 22.27
+      "sup": 24.25
     },
     {
       "bloco": "CANHOTO",
       "alt": 0.67,
       "larg": 20.4,
-      "sup": 28.1
+      "sup": 28.14
     },
     {
       "bloco": "DATA CIENTIFICAÇÃO",
       "alt": 0.67,
       "larg": 5.09,
-      "sup": 28.1
+      "sup": 28.14
     },
     {
       "bloco": "IDENTIFICAÇÃO E ASSINATURA",
       "alt": 0.67,
       "larg": 5.09,
-      "sup": 28.1
+      "sup": 28.14
     }
   ]
 }

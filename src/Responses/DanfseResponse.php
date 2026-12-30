@@ -12,7 +12,7 @@ final readonly class DanfseResponse
     /**
      * Código do aviso de que a API remota de DANFSe foi sobrestada.
      *
-     * A Nota Técnica nº 008 v1.02 (`storage/danfse/nt-008-se-cgnfse-danfse-20260714-v1-02.pdf`,
+     * A Nota Técnica nº 008 (`storage/danfse/nt-008-se-cgnfse-danfse-20261215-v1-03-01.pdf`,
      * seção 1) suspendeu `https://adn.nfse.gov.br/danfse` em 03/08/2026 e transferiu a
      * geração do documento para o emissor. Toda falha desta operação passa a carregar
      * este aviso porque, depois daquela data, a causa mais provável é essa — e não um

@@ -13,18 +13,20 @@ final readonly class DanfseTotaisTributos
         public string $federais,
         public string $estaduais,
         public string $municipais,
+        public ?string $simplesNacional = null,
     ) {}
 
     /**
-     * Linha fixa da nota 10 do item 2.4.5, impressa dentro de "Informações
-     * Complementares".
-     *
-     * A NT a chama de fixa e a declara obrigatória: o texto e a pontuação vêm
-     * transcritos da nota, e é por ser fixa que o corte das informações
-     * complementares não a alcança.
+     * Linha fixa da nota 12 do item 2.4.5 da NT 008 v1.03.01, impressa dentro de
+     * "Informações Complementares" e fora do alcance do corte delas. O texto e a
+     * pontuação das duas formas vêm transcritos da nota.
      */
     public function linhaNt008(): string
     {
+        if ($this->simplesNacional !== null) {
+            return 'Alíquota no Simples Nacional: '.$this->simplesNacional;
+        }
+
         return sprintf(
             'Totais Aproximados dos Tributos cfe. Lei nº 12.741/2012: Federais: %s ; Estaduais: %s ; Municipais: %s',
             $this->federais,

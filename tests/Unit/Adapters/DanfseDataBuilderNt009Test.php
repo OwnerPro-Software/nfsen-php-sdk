@@ -63,15 +63,29 @@ it('counts vCalcAjusteBCIBSCBS among the IBS/CBS base exclusions', function () {
     expect($this->nt009->tribIbsCbs->exclusoesReducoes)->toBe($this->v101->tribIbsCbs->exclusoesReducoes)->toBe('R$ 231,75');
 });
 
-it('counts vCalcAjusteBCLocImoveis among the IBS/CBS base exclusions', function () {
+// NT 008 v1.03.01: o ajuste de locação de imóveis só entra na soma do DANFSe Especial (item 3.4.1).
+it('leaves vCalcAjusteBCLocImoveis out of the base adjustments of the standard DANFSe', function () {
     $xml = nt009NfseVariant(
         $this->xml,
         '|<vCalcAjusteBCIBSCBS>50.00</vCalcAjusteBCIBSCBS>|',
         '<vCalcAjusteBCLocImoveis>50.00</vCalcAjusteBCLocImoveis>',
     );
 
-    expect($this->builder->build($xml)->tribIbsCbs->exclusoesReducoes)->toBe('R$ 231,75');
+    expect($this->builder->build($xml)->tribIbsCbs->exclusoesReducoes)->toBe('R$ 181,75');
 });
+
+it('counts the foreign-trade adjustment among the base adjustments and prints the sum without its sign', function (string $comExt, string $expected) {
+    $xml = nt009NfseVariant(
+        $this->xml,
+        '|<vAjusteBCISSQN>20.00</vAjusteBCISSQN>|',
+        '<vAjusteBCISSQN>20.00</vAjusteBCISSQN><vAjusteBCIBSCBSComExt>'.$comExt.'</vAjusteBCIBSCBSComExt>',
+    );
+
+    expect($this->builder->build($xml)->tribIbsCbs->exclusoesReducoes)->toBe($expected);
+})->with([
+    'ajuste positivo' => ['40.00', 'R$ 271,75'],
+    'ajuste que leva a soma abaixo de zero' => ['-500.00', 'R$ 268,25'],
+]);
 
 it('prints a dash for a taker without a name', function () {
     $xml = nt009NfseVariant($this->xml, '|(<toma>.*?)<xNome>[^<]*</xNome>\s*|s', '$1');

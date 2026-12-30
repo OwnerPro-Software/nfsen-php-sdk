@@ -161,7 +161,7 @@ final class Formatter
     /**
      * Junta com " / " campos que a tabela do item 2.4.5 descreve por máscara posicional
      * — `nnn / nnnnnn`, `% / %`, `% / % / %` —, preenchendo com traço a posição vazia,
-     * como manda a nota 12.
+     * como manda a nota 14.
      *
      * Descartar a posição vazia deslocaria as demais: numa redução de alíquota só da
      * CBS, um `1,00%` solitário seria lido como redução do IBS estadual, que é a

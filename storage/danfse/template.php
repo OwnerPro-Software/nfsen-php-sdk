@@ -36,7 +36,7 @@
                 <img src="<?= $h($logo) ?>" alt="NFS-e" style="max-width: 130pt; max-height: 40pt;">
             </td>
             <td class="title-cell">
-                <div style="font-size: 9pt; font-weight: bold;">DANFSe v2.0</div>
+                <div style="font-size: 9pt; font-weight: bold;">DANFSe v2.1</div>
                 <div style="font-size: 9pt; font-weight: bold;">Documento Auxiliar da NFS-e</div>
                 <?php if ($data->ambiente->isHomologacao()): ?>
                     <div class="sem-validade">NFS-e SEM VALIDADE JURÍDICA</div>
@@ -179,9 +179,14 @@
                     <span class="label">Simples Nacional na Data de Competência</span>
                     <span class="value"><?= $h($data->emitente->simplesNacional) ?></span>
                 </td>
-                <td colspan="3">
+                <td colspan="2">
                     <span class="label">Regime de Apuração Tributária pelo SN</span>
                     <span class="value"><?= $h($data->emitente->regimeSN) ?></span>
+                </td>
+                <td>
+                    <?php // regApIBSCBSSN (NT 009, item 2.4) não está em nenhum XSD publicado: nota 14, traço. ?>
+                    <span class="label">Reg. Apur. Tributária pelo SN para IBS/CBS</span>
+                    <span class="value">-</span>
                 </td>
             </tr>
         </table>
@@ -448,7 +453,7 @@
                     <span class="value"><?= $h($data->tribMun->calculoBM) ?></span>
                 </td>
                 <td>
-                    <span class="label">Total Deduções/Reduções</span>
+                    <span class="label">Total de Ajustes (Deduções/Reduções)</span>
                     <span class="value"><?= $h($data->tribMun->totalDeducoesReducoes) ?></span>
                 </td>
                 <td>
@@ -501,7 +506,7 @@
             </tr>
             <?php
             /*
-             * Nota 6 do item 2.4.5: esta linha só sai para competência até o fim do
+             * Nota 7 do item 2.4.5: esta linha só sai para competência até o fim do
              * ano-calendário de 2026. É a linha marcada com *** no Anexo I.
              */
             ?>
@@ -542,11 +547,11 @@
             </tr>
             <tr>
                 <td style="width: 25%;">
-                    <span class="label">Exclusões e Reduções da Base de Cálculo</span>
+                    <span class="label">Ajustes da Base de Cálculo</span>
                     <span class="value"><?= $h($data->tribIbsCbs->exclusoesReducoes) ?></span>
                 </td>
                 <td style="width: 25%;">
-                    <span class="label">Base de Cálculo Após Exclusões e Reduções</span>
+                    <span class="label">Base de Cálculo Após Ajustes</span>
                     <span class="value"><?= $h($data->tribIbsCbs->baseCalculo) ?></span>
                 </td>
                 <td style="width: 25%;">
@@ -639,7 +644,7 @@
     </div>
 
     <!--
-        Os totais aproximados de tributos não têm bloco próprio: a nota 10 do item 2.4.5
+        Os totais aproximados de tributos não têm bloco próprio: a nota 12 do item 2.4.5
         os põe aqui, numa linha fixa. Ela ocupa uma célula própria porque a nota manda
         que o corte do texto livre seja "sem prejuízo" dela, e só o layout de tabela
         garante isso.

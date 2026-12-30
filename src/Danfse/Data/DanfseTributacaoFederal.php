@@ -18,7 +18,7 @@ final readonly class DanfseTributacaoFederal
         /** Descrição de `tribFed/piscofins/tpRetPisCofins` (NT 008). */
         public string $descricaoContribuicoesRetidas,
         /**
-         * NT 008, item 2.4.5, nota 6: a linha de PIS, COFINS e descrição das
+         * NT 008, item 2.4.5, nota 7: a linha de PIS, COFINS e descrição das
          * contribuições retidas "será impressa para as NFS-e emitidas com data de
          * competência até o final do ano-calendário de 2026".
          */

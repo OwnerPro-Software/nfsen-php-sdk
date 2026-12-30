@@ -27,18 +27,26 @@ $TAGS_SEM_ELEMENTO = [
     // casar ignorando caixa esconderia uma tag de fato errada.
     'vPIS' => 'a NT grafa em caixa alta a tag que o XSD declara como vPis',
     'vCOFINS' => 'idem, para vCofins',
+    // Simples Nacional (NT 009, item 2.4): a NT 008 v1.03 já manda imprimir, mas nenhum
+    // pacote de XSD publicado traz as tags. Quando trouxer, o teste cobra a leitura.
+    'regApIBSCBSSN' => 'Simples Nacional: em nenhum XSD publicado',
+    'cAtvSN' => 'idem',
+    'vReceitaBrutaSN' => 'idem',
+    'pIBSSN' => 'idem',
+    'vIBSSN' => 'idem',
+    'pCBSSN' => 'idem',
+    'vCBSSN' => 'idem',
 ];
 
 /**
- * Linhas cuja célula "Caminho no XML" o extrator não remonta por inteiro.
+ * Tags que a NT situa no grupo e o XSD declara mais abaixo, com o caminho que falta.
  *
- * Causa diferente de `$TAGS_SEM_ELEMENTO`: aqui a tag existe no XSD, mas a
- * alternativa de caminho que a contém se perdeu na quebra de linha do PDF. Fica
- * anotado em vez de virar mais uma heurística no extrator — foi calibrando
- * heurística contra o resultado que esta auditoria começou.
+ * As notas 9 e 10 do item 2.4.5 citam o CEP da obra e do imóvel pelo grupo; o XSD os
+ * guarda no endereço dele. O teste confere o caminho completo, em vez de isentar a tag.
  */
-$CAMINHOS_INCOMPLETOS = [
-    'TRIBUTAÇÃO IBS / CBS :: RED. ALÍQUOTA IBS / RED. ALÍQUOTA CBS' => 'a alternativa que carrega pRedAliqCBS quebra em três linhas na tabela',
+$TAGS_ABAIXO_DO_GRUPO = [
+    'CEP' => 'end/CEP',
+    'cEndPost' => 'end/endExt/cEndPost',
 ];
 
 /** @return list<string> tags atômicas de uma célula "Campo" da NT */
@@ -63,7 +71,7 @@ function nt008Caminhos(string $celula): array
     ));
 }
 
-it('carries a field table that still matches the XSD', function () use ($FIXTURE, $TAGS_SEM_ELEMENTO, $CAMINHOS_INCOMPLETOS) {
+it('carries a field table that still matches the XSD', function () use ($FIXTURE, $TAGS_SEM_ELEMENTO, $TAGS_ABAIXO_DO_GRUPO) {
     /** @var array{campos: list<array{bloco: string, campo: string, caminho: string, tag: string}>} $fixture */
     $fixture = json_decode((string) file_get_contents($FIXTURE), true);
     $campos = $fixture['campos'];
@@ -77,12 +85,11 @@ it('carries a field table that still matches the XSD', function () use ($FIXTURE
 
     foreach ($campos as $campo) {
         $caminhos = nt008Caminhos($campo['caminho']);
-        $incompleto = array_key_exists($campo['bloco'].' :: '.$campo['campo'], $CAMINHOS_INCOMPLETOS);
 
         foreach (nt008Tags($campo['tag']) as $tag) {
             $resolve = false;
             foreach ($caminhos as $caminho) {
-                if (array_key_exists($caminho.'/'.$tag, $xsd)) {
+                if (array_key_exists($caminho.'/'.$tag, $xsd) || array_key_exists($caminho.'/'.($TAGS_ABAIXO_DO_GRUPO[$tag] ?? $tag), $xsd)) {
                     $resolve = true;
                     break;
                 }
@@ -92,7 +99,7 @@ it('carries a field table that still matches the XSD', function () use ($FIXTURE
                 $isentasQueResolvem[$tag] = true;
             }
 
-            if (! $resolve && ! $incompleto && ! array_key_exists($tag, $TAGS_SEM_ELEMENTO)) {
+            if (! $resolve && ! array_key_exists($tag, $TAGS_SEM_ELEMENTO)) {
                 $orfaos[] = sprintf('%s / %s: <%s> não existe sob %s',
                     $campo['bloco'], $campo['campo'], $tag, implode(' | ', $caminhos) ?: '(sem caminho)');
             }
@@ -111,6 +118,14 @@ it('carries a field table that still matches the XSD', function () use ($FIXTURE
  * daqui quebra a suíte, e é assim que o inventário não envelhece sozinho.
  */
 $NAO_LIDOS = [
+    // Simples Nacional: as tags não existem em XSD algum (ver $TAGS_SEM_ELEMENTO).
+    'PRESTADOR / FORNECEDOR :: REG. APUR. TRIBUTÁRIA PELO SN PARA IBS/CBS',
+    'SERVIÇO PRESTADO :: CÓDIGO DA ATIVIDADE DO SIMPLES NACIONAL',
+    'SIMPLES NACIONAL :: RECEITA BRUTA NO SIMPLES NACIONAL',
+    'SIMPLES NACIONAL :: ALÍQ. TOTAL DO IBS NO SIMPLES NACIONAL',
+    'SIMPLES NACIONAL :: VALOR APURADO DO IBS NO SIMPLES NACIONAL',
+    'SIMPLES NACIONAL :: ALÍQ. DA CBS NO SIMPLES NACIONAL',
+    'SIMPLES NACIONAL :: VALOR APURADO DA CBS NO SIMPLES NACIONAL',
 ];
 
 /**

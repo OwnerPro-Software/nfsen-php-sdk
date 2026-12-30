@@ -17,7 +17,7 @@ Pacote PHP para emissão, cancelamento, substituição e consulta de **NFSe Padr
 - Distribuição de documentos fiscais via ADN — consulta em lote por NSU (`distribuicao`)
 - Assinatura digital XML com certificado A1 (PFX/P12)
 - Validação XSD dos documentos
-- Geração local do DANFSe (PDF/HTML) em conformidade com a NT 008 — DANFSe v2.0, com os blocos de Destinatário e IBS/CBS da reforma tributária
+- Geração local do DANFSe (PDF/HTML) em conformidade com a NT 008 — DANFSe v2.1, com os blocos de Destinatário e IBS/CBS da reforma tributária
 - Eventos Laravel opcionais (`NfseEmitted`, `NfseCancelled`, `NfseRejected`, etc.)
 - mTLS sem escrita nomeada em disco
 - 100% de cobertura de testes e tipos
@@ -769,9 +769,9 @@ Retornado por `consultar()->danfse()`.
 | `pdf` | `?string` | Conteúdo binário do PDF |
 | `erros` | `list<ProcessingMessage>` | Erros de processamento |
 
-> **A API remota de DANFSe foi sobrestada em 03/08/2026.** A Nota Técnica nº 008 v1.02, de
-> 14/07/2026 (`storage/danfse/nt-008-se-cgnfse-danfse-20260714-v1-02.pdf`, seção 1),
-> suspendeu `https://adn.nfse.gov.br/danfse` e transferiu a geração do documento para
+> **A API remota de DANFSe foi sobrestada em 03/08/2026.** A Nota Técnica nº 008
+> (`storage/danfse/nt-008-se-cgnfse-danfse-20261215-v1-03-01.pdf`, seção 1), desde a
+> v1.02, de 14/07/2026, suspendeu `https://adn.nfse.gov.br/danfse` e transferiu a geração do documento para
 > o emissor. Toda falha de `consultar()->danfse()` passa a trazer, além do erro
 > original, uma mensagem com o código `DanfseResponse::API_SOBRESTADA`.
 >
@@ -1055,12 +1055,12 @@ consegue situar, o que só acontece num documento com mais de 65 534 linhas.
 
 O SDK gera o DANFSE (PDF ou HTML) localmente a partir do XML da NFS-e autorizada.
 
-> **Este é o único caminho desde 03/08/2026.** A [Nota Técnica nº 008][nt008] v1.02, de
+> **Este é o único caminho desde 03/08/2026.** A [Nota Técnica nº 008][nt008], desde a v1.02, de
 > 14/07/2026, sobrestou a API de geração do DANFSe (`https://adn.nfse.gov.br/danfse`)
 > e transferiu a geração para o emissor. `consultar()->danfse()`, que chama aquele
 > endpoint, passa a devolver falha com o código `DanfseResponse::API_SOBRESTADA`.
 
-[nt008]: storage/danfse/nt-008-se-cgnfse-danfse-20260714-v1-02.pdf
+[nt008]: storage/danfse/nt-008-se-cgnfse-danfse-20261215-v1-03-01.pdf
 
 ### Uso básico
 
@@ -1120,30 +1120,42 @@ quando o XML está malformado ou não traz algum grupo obrigatório da NFS-e.
 O DANFSe lê a NFS-e nos dois leiautes, sem configuração: procura `finNFSe`, `indDest`,
 `dest`, `CST` e `cClassTrib` na posição da NT 009 e, se ausentes, na anterior.
 
-A referência do DANFSe é a NT 008 v1.02, que nomeia as tags antigas. A v1.03.01, de
-15/12/2026, redefine o DANFSe padrão ("DANFSe v2.1") com as tags do leiaute 1.02 e um
-bloco do Simples Nacional, e **ainda não foi adotada**: ver
-[`docs/adequacoes-pendentes.md`](docs/adequacoes-pendentes.md). Para a NFS-e do leiaute
-novo, dois campos somados seguem fórmula inferida da NT 009; a do primeiro coincide com a
-que a v1.03.01 passou a trazer:
+A NT 008 v1.03.01 nomeia as tags do leiaute 1.02. Para a NFS-e do leiaute 1.01, o SDK
+lê as tags que a v1.02 da nota nomeava e imprime o mesmo modelo:
 
-- **Total deduções/reduções:** `vAjusteBCISSQN + vCalcAjusteBCISSQN` (regra 57 do Anexo
-  VI v1.04.01). `vCalcAjusteBCIBSCBS` fica de fora: os tipos de ajuste 101 a 104 e 199
-  reduzem as duas bases, e somá-lo contaria o mesmo documento duas vezes.
-- **Exclusões e reduções da base de cálculo (IBS/CBS):** `vCalcAjusteBCIBSCBS` ou
-  `vCalcAjusteBCLocImoveis` no lugar de `vCalcReeRepRes` (item 2.3 da NT 009).
+- **Total de ajustes (deduções/reduções):** `vAjusteBCISSQN + vCalcAjusteBCISSQN` no
+  leiaute 1.02; `vDR` ou `vCalcDR + vCalcReeRepRes` no 1.01.
+- **Ajustes da base de cálculo (IBS/CBS):** `vCalcAjusteBCIBSCBS` e
+  `vAjusteBCIBSCBSComExt` no leiaute 1.02; `vCalcReeRepRes` no 1.01.
 
-Duas lacunas na leitura do leiaute novo: `Insc. Imob.` de uma NFS-e com o grupo `imovel`
-da NT 009 sai com traço, e `vAjusteBCIBSCBSComExt` (item 2.13, comércio exterior) não
-entra nas exclusões da base do IBS/CBS.
+Uma lacuna na leitura do leiaute novo: de uma NFS-e com o grupo `imovel` da NT 009, que
+passou a guardar os dados em `gUnidImob`, saem com traço `Insc. Imob.` e as linhas
+`Inf. Imóvel`.
 
-### Conformidade com a NT 008 (DANFSe v2.0)
+### Conformidade com a NT 008 (DANFSe v2.1)
 
-O layout segue a [Nota Técnica nº 008][nt008], na versão 1.02, de 14/07/2026, que define
-o **DANFSe v2.0**. A seção 2.4.5 dela tabula 94 campos, cada um com o caminho no XML de onde sai — e os 94 são
-lidos. A tabela está versionada em `tests/fixtures/nt008/campos-2.4.5.json`, extraída
-por `tools/extract-nt008.py`, e um teste confere a cada execução que cada caminho dela
-ainda existe no XSD e que o builder continua lendo todos.
+O layout segue a [Nota Técnica nº 008][nt008], na versão 1.03.01, de 15/12/2026, que
+define o **DANFSe v2.1** (seção 2, "DANFSe padrão"). A seção 2.4.5 dela tabula 101
+campos, cada um com o caminho no XML de onde sai, e 94 são lidos. A tabela está
+versionada em `tests/fixtures/nt008/campos-2.4.5.json`, extraída por
+`tools/extract-nt008.py`, e um teste confere a cada execução que cada caminho dela ainda
+existe no XSD e que o builder continua lendo todos.
+
+Os sete campos que faltam são os do **Simples Nacional**: `regApIBSCBSSN`, `cAtvSN` e o
+bloco "Simples Nacional" (`vReceitaBrutaSN`, `pIBSSN`, `vIBSSN`, `pCBSSN`, `vCBSSN`). A
+nota manda imprimi-los, mas nenhum pacote de XSD publicado traz essas tags, então
+nenhuma NFS-e as carrega. Enquanto isso:
+
+- "Reg. Apur. Tributária pelo SN para IBS/CBS" sai com o traço que a nota 14 manda pôr em
+  campo sem informação;
+- a linha "Código da Atividade do Simples Nacional" e o bloco "Simples Nacional" não são
+  impressos, como a nota 6 e o Anexo I permitem para linha sem dado.
+
+O mesmo teste que confere a tabela contra o XSD falha no dia em que um pacote trouxer
+uma dessas tags, e é ele que cobra a leitura.
+
+O **DANFSe Especial** (seção 3 da nota), dos novos fatos geradores dos subitens 99.02 a
+99.05, não é gerado: uma NFS-e desses subitens sai no modelo padrão.
 
 Blocos do documento, na ordem do Anexo I:
 
@@ -1171,27 +1183,34 @@ Comportamentos que valem conhecer:
   TOMADOR/ADQUIRENTE DA OPERAÇÃO" quando `indDest = 0`; ou "NÃO IDENTIFICADO" quando
   não há dados. NFS-e anterior à reforma não traz `IBSCBS` e cai no terceiro.
 - **Duas linhas do bloco ISSQN somem quando vazias** (imunidade/suspensão e
-  benefício/deduções), como a nota 5 do item 2.4.5 permite. Um único campo preenchido
+  benefício/ajustes), como a nota 6 do item 2.4.5 permite. Um único campo preenchido
   traz a linha inteira de volta.
-- **"Informações Complementares" não é o `xInfComp`.** O item 2.4.5 manda unir dez
-  campos, cada um com seu rótulo, na ordem da tabela e separados por ` | `:
+- **"Informações Complementares" não é o `xInfComp`.** O item 2.4.5 manda unir os campos
+  abaixo, cada um com seu rótulo, na ordem da tabela e separados por ` | `:
 
   | Rótulo | Tag |
   |--------|-----|
   | `Inf. Cont.:` | `serv/infoCompl/xInfComp` |
-  | `NFS-e Subst.:` | `subst/chSubstda` (nota 7) |
+  | `NFS-e Subst.:` | `subst/chSubstda` (nota 8) |
   | `Doc. Ref.:` | `serv/infoCompl/docRef` |
-  | `Cod. Obra:` | `serv/obra/cObra` (nota 8) |
-  | `Insc. Imob.:` | `IBSCBS/imovel/inscImobFisc` (nota 8) |
-  | `Cod. Evt.:` | `serv/atvEvento/idAtvEvt` (nota 9) |
+  | `Inf. Obra - Cód. Obra:` | `serv/obra/cObra` (nota 9) |
+  | `Inf. Obra - CIB:` | `serv/obra/cCIB` (nota 9) |
+  | `Inf. Obra - CEP:` | `serv/obra/end/CEP` (nota 9) |
+  | `Inf. Obra - CEP Ext.:` | `serv/obra/end/endExt/cEndPost` (nota 9) |
+  | `Inf. Imóvel - CIB:` | `IBSCBS/imovel/cCIB` (nota 10) |
+  | `Inf. Imóvel - CEP:` | `IBSCBS/imovel/end/CEP` (nota 10) |
+  | `Insc. Imob.:` | `serv/obra/inscImobFisc` ou `IBSCBS/imovel/inscImobFisc` (notas 9 e 10) |
+  | `Cod. Evt.:` | `serv/atvEvento/idAtvEvt` (nota 11) |
   | `Doc. Tec.:` | `serv/infoCompl/idDocTec` |
   | `Núm. Ped.:` | `serv/infoCompl/xPed` |
   | `Item Ped.:` | `serv/infoCompl/gItemPed/xItemPed` (até 99, em lista) |
   | `Inf. A. T. Mun.:` | `infNFSe/xOutInf` |
 
-  Campo ausente some junto com o rótulo — `Cod. Obra: -` numa nota que não é de obra
-  gastaria a linha e sugeriria um dado que não existe.
-- **"Total das Retenções (ISSQN / Federais)" é um campo só**, como o item 2.1.11 o
+  Campo ausente some junto com o rótulo — `Inf. Obra - Cód. Obra: -` numa nota que não é
+  de obra gastaria a linha e sugeriria um dado que não existe. Quando o conjunto passa
+  de 1997 caracteres, **só o `Inf. Cont.` é abreviado**, com reticências: a nota manda
+  exibir os demais por inteiro.
+- **"Total das Retenções (ISSQN / Federais)" é um campo só**, como o item 2.1.12 o
   define: `vTotalRet`, que o fisco já soma. Quando a NFS-e o omite (é `minOccurs=0`), o
   SDK refaz a conta que o XSD documenta — Σ(vRetCP + vRetIRRF + vRetCSLL + ISSQN
   retido). O ISSQN retido aparece no bloco municipal e o PIS/COFINS de apuração
@@ -1201,12 +1220,18 @@ Comportamentos que valem conhecer:
   `vPis` + `vCofins`, e "PIS" e "COFINS - Débito Apuração Própria" saem `R$ 0,00`. Nos
   demais tipos, cada campo imprime o seu valor. É a única regra da v1.02 que muda o que
   é impresso.
-- **Totais aproximados de tributos não têm bloco próprio.** A nota 10 os põe dentro de
+- **Totais aproximados de tributos não têm bloco próprio.** A nota 12 os põe dentro de
   "Informações Complementares", numa linha fixa e obrigatória. Ela vive em
   `DanfseTotaisTributos::linhaNt008()` e é impressa fora da área que trunca, porque a
   nota manda que o corte do texto livre seja "sem prejuízo" dela. Os valores saem de
-  `pTotTrib` (percentual) ou, na falta dele, de `vTotTrib` (monetário) — a nota admite
-  os dois.
+  `pTotTrib` (percentual) ou, na falta dele, de `vTotTrib` (monetário). Quando a NFS-e
+  traz `pTotTribSN`, a linha passa a ser a outra forma que a nota admite:
+  `Alíquota no Simples Nacional: 6,00%`.
+- **"Valor Líquido da NFS-e + IBS/CBS" repete o valor líquido quando a DPS não traz o
+  grupo `IBSCBS`**, como o item 2.4.5 manda. Com o grupo, é o `vTotNF`.
+- **"Ajustes da Base de Cálculo" sai sem sinal.** A soma pode ficar negativa por causa de
+  `vAjusteBCIBSCBSComExt`, e a nota manda imprimi-la "sem a respectiva indicação do sinal
+  algébrico". `vCalcAjusteBCLocImoveis` não entra: a nota só o soma no DANFSe Especial.
 - **Descrição do código de tributação é um campo só**: municipal quando existe,
   nacional como alternativa — nunca as duas.
 - **O canto direito do cabeçalho traz três campos**, como manda o item 2.4.3: município

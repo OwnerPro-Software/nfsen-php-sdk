@@ -36,7 +36,7 @@ it('navigates only paths that exist in the official NFS-e schema', function () {
         'NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/vAjusteBCISSQN',
         'NFSe/infNFSe/valores/vCalcAjusteBCISSQN',
         'NFSe/infNFSe/IBSCBS/valores/vCalcAjusteBCIBSCBS',
-        'NFSe/infNFSe/IBSCBS/valores/vCalcAjusteBCLocImoveis',
+        'NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/vAjusteBCIBSCBSComExt',
     );
 
     // Piso, não igualdade: igualdade viraria ruído a cada campo novo. O piso existe

@@ -357,11 +357,19 @@ function nfsenXmlReaderFiles(): array
             'porMetodo' => [],
         ],
         [
+            'arquivo' => __DIR__.'/../src/Danfse/InformacoesComplementaresBuilder.php',
+            'globais' => [
+                'inf' => $n, 'infDps' => $d, 'serv' => $d.'/serv', 'infoCompl' => $d.'/serv/infoCompl',
+                'obra' => $d.'/serv/obra', 'imovel' => $d.'/IBSCBS/imovel',
+            ],
+            'porMetodo' => [],
+        ],
+        [
             'arquivo' => __DIR__.'/../src/Danfse/ParticipanteBuilder.php',
             'globais' => [
                 'inf' => $n, 'emit' => $n.'/emit', 'enderEmit' => $n.'/emit/enderNac',
                 'prest' => $d.'/prest', 'regTrib' => $d.'/prest/regTrib', 'endPrest' => $d.'/prest/end',
-                'toma' => $d.'/toma', 'interm' => $d.'/interm', 'dest' => $d.'/IBSCBS/dest',
+                'toma' => $d.'/toma', 'interm' => $d.'/interm', 'dest' => [$d.'/IBSCBS/dest', $d.'/dest'],
                 // Tomador e intermediário são o mesmo complexType (TCInfoPessoa) e
                 // compartilham um método. O alias tem de render OS DOIS nós: mapeá-lo
                 // só para `toma` faria o intermediário sumir do inventário de campos
@@ -372,30 +380,30 @@ function nfsenXmlReaderFiles(): array
             ],
             'porMetodo' => [
                 'participanteDe' => [
-                    'pessoa' => [$d.'/toma', $d.'/interm', $d.'/IBSCBS/dest'],
-                    'end' => [$d.'/toma/end', $d.'/interm/end', $d.'/IBSCBS/dest/end'],
-                    'endNac' => [$d.'/toma/end/endNac', $d.'/interm/end/endNac', $d.'/IBSCBS/dest/end/endNac'],
-                    'endExt' => [$d.'/toma/end/endExt', $d.'/interm/end/endExt', $d.'/IBSCBS/dest/end/endExt'],
+                    'pessoa' => [$d.'/toma', $d.'/interm', $d.'/IBSCBS/dest', $d.'/dest'],
+                    'end' => [$d.'/toma/end', $d.'/interm/end', $d.'/IBSCBS/dest/end', $d.'/dest/end'],
+                    'endNac' => [$d.'/toma/end/endNac', $d.'/interm/end/endNac', $d.'/IBSCBS/dest/end/endNac', $d.'/dest/end/endNac'],
+                    'endExt' => [$d.'/toma/end/endExt', $d.'/interm/end/endExt', $d.'/IBSCBS/dest/end/endExt', $d.'/dest/end/endExt'],
                 ],
                 // O método comum de município serve os três participantes de
                 // `participanteDe()` e também o prestador, que chega por
                 // `municipioDoPrestador()`.
                 'codigoIbgeDe' => [
-                    'endNac' => [$d.'/toma/end/endNac', $d.'/interm/end/endNac', $d.'/IBSCBS/dest/end/endNac', $d.'/prest/end/endNac'],
-                    'endExt' => [$d.'/toma/end/endExt', $d.'/interm/end/endExt', $d.'/IBSCBS/dest/end/endExt', $d.'/prest/end/endExt'],
+                    'endNac' => [$d.'/toma/end/endNac', $d.'/interm/end/endNac', $d.'/IBSCBS/dest/end/endNac', $d.'/dest/end/endNac', $d.'/prest/end/endNac'],
+                    'endExt' => [$d.'/toma/end/endExt', $d.'/interm/end/endExt', $d.'/IBSCBS/dest/end/endExt', $d.'/dest/end/endExt', $d.'/prest/end/endExt'],
                 ],
                 'codigoPostal' => [
-                    'endNac' => [$d.'/toma/end/endNac', $d.'/interm/end/endNac', $d.'/IBSCBS/dest/end/endNac', $d.'/prest/end/endNac'],
-                    'endExt' => [$d.'/toma/end/endExt', $d.'/interm/end/endExt', $d.'/IBSCBS/dest/end/endExt', $d.'/prest/end/endExt'],
+                    'endNac' => [$d.'/toma/end/endNac', $d.'/interm/end/endNac', $d.'/IBSCBS/dest/end/endNac', $d.'/dest/end/endNac', $d.'/prest/end/endNac'],
+                    'endExt' => [$d.'/toma/end/endExt', $d.'/interm/end/endExt', $d.'/IBSCBS/dest/end/endExt', $d.'/dest/end/endExt', $d.'/prest/end/endExt'],
                 ],
                 'municipioDaPessoa' => [
-                    'endNac' => [$d.'/toma/end/endNac', $d.'/interm/end/endNac', $d.'/IBSCBS/dest/end/endNac', $d.'/prest/end/endNac'],
-                    'endExt' => [$d.'/toma/end/endExt', $d.'/interm/end/endExt', $d.'/IBSCBS/dest/end/endExt', $d.'/prest/end/endExt'],
+                    'endNac' => [$d.'/toma/end/endNac', $d.'/interm/end/endNac', $d.'/IBSCBS/dest/end/endNac', $d.'/dest/end/endNac', $d.'/prest/end/endNac'],
+                    'endExt' => [$d.'/toma/end/endExt', $d.'/interm/end/endExt', $d.'/IBSCBS/dest/end/endExt', $d.'/dest/end/endExt', $d.'/prest/end/endExt'],
                 ],
                 // `telefone()` consulta `endExt` só para saber se o participante está
                 // fora do país — mesmo sinal que decide município e CEP.
                 'telefone' => [
-                    'endExt' => [$d.'/toma/end/endExt', $d.'/interm/end/endExt', $d.'/IBSCBS/dest/end/endExt', $d.'/prest/end/endExt'],
+                    'endExt' => [$d.'/toma/end/endExt', $d.'/interm/end/endExt', $d.'/IBSCBS/dest/end/endExt', $d.'/dest/end/endExt', $d.'/prest/end/endExt'],
                 ],
             ],
         ],

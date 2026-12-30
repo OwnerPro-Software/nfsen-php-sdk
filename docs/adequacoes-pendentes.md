@@ -11,7 +11,7 @@ decisão de desenho tomada.
 **Atualizado em 29/12/2026**, sobre `90eb6b4`: a NT 009 entrou em produção em 08/12/2026
 como leiaute 1.02, num segundo ambiente. O leiaute `nt009` do SDK virou o `v1.02` (itens
 A5 e A6, feitos), o gatilho dos itens B disparou e a NT 008 ganhou a v1.03.01 (item D1,
-novo). Onde este documento diz "leiaute `nt009`", leia `v1.02`.
+feito em parte). Onde este documento diz "leiaute `nt009`", leia `v1.02`.
 
 ## Resumo
 
@@ -24,7 +24,7 @@ novo). Onde este documento diz "leiaute `nt009`", leia `v1.02`.
 | A5 | ~~Leiaute 1.02 e SEFIN v2~~ — **feito, pelo XSD e pelo swagger** | NT 009 v1.02; pacote de 08/12/2026 | O leiaute opcional não correspondia a ambiente algum | Nada | Médio |
 | A6 | ~~Chave com letras no código aleatório~~ — **feito** | NT 009 v1.02, 2.17 | Recusava a chave de nota emitida no segundo ambiente | Nada | Pequeno |
 | A7 | `GET /DFe/PrimeiroNSU/{data}` na distribuição | Manual do ADN v1.2 | Não (método novo) | Swagger atual de `adn.nfse.gov.br/contribuintes` | Pequeno |
-| D1 | DANFSe v2.1 | NT 008 v1.03.01 | A confirmar: a nota não traz data de vigência | Decisão de escopo | Grande |
+| D1 | DANFSe v2.1 — **feito**, salvo os campos do Simples e o DANFSe Especial | NT 008 v1.03.01 | A nota não traz data de vigência | C1, para o que falta | Grande |
 | B1 | `vAjusteBC/documentos` | NT 009, 2.3 | Não | Decisão de API | Grande |
 | B2 | `vAjusteBCIBSCBSComExt` | NT 009, 2.13 | Não | B3 | Pequeno |
 | B3 | `comExt` reestruturado | NT 009, 2.12 | Não | Decisão de API | Médio |
@@ -180,31 +180,40 @@ ADN v2 não traz o método.
 
 ## D. DANFSe
 
-### D1. DANFSe v2.1 (NT 008 v1.03.01)
+### D1. DANFSe v2.1 (NT 008 v1.03.01) — feito em parte
 
 A NT 008 v1.03, de 02/12/2026, corrigida pela v1.03.01 em 15/12/2026, redefine o DANFSe
-padrão. O SDK segue a v1.02 ("DANFSe v2.0").
+padrão. Feito depois deste levantamento: o SDK imprime o v2.1.
 
-| Mudança | Tamanho |
+| Mudança da nota | Situação |
 |---|---|
-| Cabeçalho: "DANFSe v2.1" | Mínimo |
-| Posição de quase todos os campos da tabela 2.4.5: as linhas novas empurram as de baixo | Grande: template, CSS e a fixture `campos-2.4.5.json` |
-| Campo "Reg. Apur. Tributária pelo SN para IBS/CBS" (`prest/regTrib/regApIBSCBSSN`) | Depende de C1 para existir na NFS-e |
-| Campo "Código da Atividade do Simples Nacional" (`serv/cServ/cAtvSN`) | Idem |
-| Bloco "Simples Nacional": receita bruta, alíquotas e valores de IBS e CBS | Idem. Pode ser suprimido para não optante (item 2.3.3) |
-| Rótulos: "Total de Ajustes (Deduções/Reduções)", "Ajustes da Base de Cálculo", "Base de Cálculo Após Ajustes" | Pequeno |
-| Caminhos de tag do leiaute 1.02 (`infDPS/dest`, `vAjusteBC`) | O SDK já lê as duas posições |
-| "Total de Ajustes" do ISSQN = `vAjusteBCISSQN + vCalcAjusteBCISSQN` | Nada: é a fórmula que o SDK já usa |
-| Informações complementares: todos os campos por inteiro, salvo `xInfCom`, abreviado por último | A conferir contra o que o SDK faz |
-| Seção 3: DANFSe Especial, dos subitens 99.02 a 99.05 | Grande. Fora do que o SDK emite |
+| Cabeçalho "DANFSe v2.1" | Feito |
+| Rótulos: "Total de Ajustes (Deduções/Reduções)", "Ajustes da Base de Cálculo", "Base de Cálculo Após Ajustes" | Feito |
+| Informações complementares: `Inf. Obra - …`, `Inf. Imóvel - …`; só `xInfComp` é abreviado | Feito |
+| Totais aproximados: "Alíquota no Simples Nacional: %" (`pTotTribSN`) | Feito |
+| "Valor Líquido da NFS-e + IBS/CBS" reflete `vLiq` sem o grupo `IBSCBS` na DPS | Feito |
+| "Ajustes da Base de Cálculo": soma `vAjusteBCIBSCBSComExt`, sem sinal | Feito |
+| "Total de Ajustes" do ISSQN = `vAjusteBCISSQN + vCalcAjusteBCISSQN` | Já era a fórmula do SDK |
+| Caminhos de tag do leiaute 1.02 (`infDPS/dest`, `vAjusteBC`) | O SDK já lia as duas posições |
+| Posições da tabela 2.4.5 | Decorrem das linhas novas: nenhum campo antigo mudou de coluna, largura ou altura |
+| Campo "Reg. Apur. Tributária pelo SN para IBS/CBS" (`regApIBSCBSSN`) | Rótulo impresso, com traço. **Leitura depende de C1** |
+| Linha "Código da Atividade do Simples Nacional" (`cAtvSN`) | Não impressa. **Depende de C1** |
+| Bloco "Simples Nacional" (`vReceitaBrutaSN`, `pIBSSN`, `vIBSSN`, `pCBSSN`, `vCBSSN`) | Não impresso. **Depende de C1** |
+| Seção 3: DANFSe Especial, dos subitens 99.02 a 99.05 | Não feito. Grande |
 
-**A decidir antes de começar.**
+**O que falta, e o gatilho.** Os sete campos do Simples vêm de tags que nenhum XSD
+publicado tem. `Nt008FieldCoverageTest` falha quando um pacote trouxer uma delas: é o
+sinal para ler as tags, imprimir a linha e o bloco, e tirar as isenções dos dois testes
+de cobertura.
+
+**Em aberto.**
 
 - A nota não traz data de vigência, e não diz se a NFS-e do leiaute 1.01 passa a ser
-  impressa no modelo v2.1.
-- Os campos do Simples vêm de tags que nenhum XSD publicado tem. Imprimi-los agora é
-  ler um caminho que só a NT 008 nomeia.
-- `tools/extract-nt008.py` precisa ser conferido contra o PDF novo, como foi na v1.02.
+  impressa no modelo v2.1. O SDK imprime o v2.1 para as duas.
+- A linha da alíquota do Simples: a nota 12 dá as duas formas entre aspas, e o SDK
+  imprime a segunda sozinha, sem o prefixo "Totais Aproximados dos Tributos…".
+- De uma NFS-e com o grupo `imovel` da NT 009 (`gUnidImob`), `Insc. Imob.` e as linhas
+  `Inf. Imóvel` saem vazias: depende de B4.
 
 ## B. Adequar ao leiaute da NT 009
 

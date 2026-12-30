@@ -21,7 +21,7 @@ final readonly class DanfseTributacaoMunicipal
         public string $calculoBM,
         public string $totalDeducoesReducoes,
         /**
-         * Linhas suprimíveis do Anexo I (NT 008, item 2.4.5, nota 5): cada uma pode
+         * Linhas suprimíveis do Anexo I (NT 008, item 2.4.5, nota 6): cada uma pode
          * sumir quando nenhum de seus campos tem dado no XML.
          */
         public bool $exibeRegimeEImunidade,

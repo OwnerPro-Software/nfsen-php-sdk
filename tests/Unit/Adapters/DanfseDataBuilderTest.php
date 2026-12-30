@@ -2,12 +2,13 @@
 
 use OwnerPro\Nfsen\Adapters\DanfseDataBuilder;
 use OwnerPro\Nfsen\Danfse\Data\NfseData;
+use OwnerPro\Nfsen\Danfse\InformacoesComplementaresBuilder;
 use OwnerPro\Nfsen\Danfse\ParticipanteBuilder;
 use OwnerPro\Nfsen\Enums\MarcaDagua;
 use OwnerPro\Nfsen\Enums\NfseAmbiente;
 use OwnerPro\Nfsen\Exceptions\XmlParseException;
 
-covers(DanfseDataBuilder::class, ParticipanteBuilder::class);
+covers(DanfseDataBuilder::class, ParticipanteBuilder::class, InformacoesComplementaresBuilder::class);
 
 beforeEach(function () {
     $this->builder = new DanfseDataBuilder;
@@ -537,25 +538,22 @@ it('returns dash for totaisTributos when absent', function () {
     expect($data->totaisTributos->municipais)->toBe('-');
 });
 
-it('dashes the nota 10 line for the choice branches the NT gives no position to', function (string $ramo) {
-    // Conformidade deliberada, não lacuna. A nota 10 fixa a linha em três posições
-    // — Federais / Estaduais / Municipais — e a tabela do item 2.4.5 só as alimenta
-    // de vTotTrib ou pTotTrib. `pTotTribSN` é percentual único do Simples Nacional,
-    // que não se decompõe nas três esferas, e `indTotTrib` declara que não se
-    // informa total algum; nenhum dos dois aparece na NT 008. Sobra o traço da
-    // nota 12. Ver DanfseDataBuilder::buildTotaisTributos().
-    $xml = (string) preg_replace('#<pTotTrib>.*?</pTotTrib>#s', $ramo, $this->xml);
+it('prints the Simples Nacional rate in place of the three totals, as nota 12 allows', function () {
+    $xml = (string) preg_replace('#<pTotTrib>.*?</pTotTrib>#s', '<pTotTribSN>6.00</pTotTribSN>', $this->xml);
     $data = $this->builder->build($xml);
 
-    expect($data->totaisTributos->federais)->toBe('-')
-        ->and($data->totaisTributos->estaduais)->toBe('-')
-        ->and($data->totaisTributos->municipais)->toBe('-')
+    expect($data->totaisTributos->simplesNacional)->toBe('6,00%')
+        ->and($data->totaisTributos->linhaNt008())->toBe('Alíquota no Simples Nacional: 6,00%');
+});
+
+it('dashes the totals line when the NFS-e declares that no total is informed', function () {
+    $xml = (string) preg_replace('#<pTotTrib>.*?</pTotTrib>#s', '<indTotTrib>0</indTotTrib>', $this->xml);
+    $data = $this->builder->build($xml);
+
+    expect($data->totaisTributos->simplesNacional)->toBeNull()
         ->and($data->totaisTributos->linhaNt008())
         ->toBe('Totais Aproximados dos Tributos cfe. Lei nº 12.741/2012: Federais: - ; Estaduais: - ; Municipais: -');
-})->with([
-    'pTotTribSN' => ['<pTotTribSN>6.00</pTotTribSN>'],
-    'indTotTrib' => ['<indTotTrib>0</indTotTrib>'],
-]);
+});
 
 it('extracts informacoesComplementares', function () {
     $data = $this->builder->build($this->xml);
@@ -1250,7 +1248,8 @@ it('dashes the whole IBS/CBS block on an NFS-e predating the tax reform', functi
     expect($data->tribIbsCbs->cstClassTrib)->toBe('-');
     expect($data->tribIbsCbs->baseCalculo)->toBe('-');
     expect($data->tribIbsCbs->valorTotalIbs)->toBe('-');
-    expect($data->totais->valorLiquidoComIbsCbs)->toBe('-');
+    // NT 008 v1.03.01, item 2.4.5: sem o grupo IBSCBS na DPS, o campo reflete o vLiq.
+    expect($data->totais->valorLiquidoComIbsCbs)->toBe($data->totais->valorLiquido)->toBe('R$ 1.292,75');
     // Campos percentuais vazios não podem virar um '%' solto no documento.
     expect($data->tribIbsCbs->reducaoAliquotas)->toBe('-');
     expect($data->tribIbsCbs->aliquotaIbs)->toBe('-');
@@ -1360,12 +1359,12 @@ it('unites the ten complementary-information fields the notice lists', function 
     $data = (new DanfseDataBuilder)->build(nfsenXmlComTodasAsInfoCompl());
 
     // Item 2.4.5: rótulos e ordem vêm da observação da linha "INFORMAÇÕES
-    // COMPLEMENTARES"; as notas 7, 8 e 9 fixam os de substituição, obra/imóvel e evento.
+    // COMPLEMENTARES"; as notas 8 a 11 fixam os de substituição, obra, imóvel e evento.
     expect($data->informacoesComplementares)
         ->toContain('Inf. Cont.: Referente ao contrato')
         ->toContain('NFS-e Subst.: 33033021211222333000181000000000001026010000010001')
         ->toContain('Doc. Ref.: NF 4567')
-        ->toContain('Cod. Obra: 12345678901234567890')
+        ->toContain('Inf. Obra - Cód. Obra: 12345678901234567890')
         ->toContain('Insc. Imob.: IM-000123')
         ->toContain('Cod. Evt.: EVT-2026-001')
         ->toContain('Doc. Tec.: DRT-99887766')
@@ -1384,25 +1383,98 @@ it('orders and separates the complementary information as the notice prescribes'
     );
 
     expect($rotulos)->toBe([
-        'Inf. Cont.', 'NFS-e Subst.', 'Doc. Ref.', 'Cod. Obra', 'Insc. Imob.',
+        'Inf. Cont.', 'NFS-e Subst.', 'Doc. Ref.', 'Inf. Obra - Cód. Obra', 'Insc. Imob.',
         'Cod. Evt.', 'Doc. Tec.', 'Núm. Ped.', 'Item Ped.', 'Inf. A. T. Mun.',
     ]);
 });
 
 it('drops the label of a complementary field the NFS-e does not have', function () {
-    // "Cod. Obra: -" numa nota que não é de obra gastaria a linha e sugeriria um dado
-    // que não existe.
+    // "Inf. Obra - Cód. Obra: -" numa nota que não é de obra gastaria a linha e
+    // sugeriria um dado que não existe.
     $data = (new DanfseDataBuilder)->build($this->xml);
 
     expect($data->informacoesComplementares)->toStartWith('Inf. Cont.: ')
-        ->not->toContain('Cod. Obra')
+        ->not->toContain('Inf. Obra')
+        ->not->toContain('Inf. Imóvel')
         ->not->toContain('Insc. Imob.')
         ->not->toContain('Item Ped.');
 });
 
+it('labels each field of the obra group as nota 9 prescribes', function (string $obra, string $expected) {
+    $xml = str_replace('<infoCompl>', '<obra>'.$obra.'</obra><infoCompl>', $this->xml);
+
+    expect((new DanfseDataBuilder)->build($xml)->informacoesComplementares)->toEndWith(' | '.$expected);
+})->with([
+    'CIB' => ['<cCIB>1234567</cCIB>', 'Inf. Obra - CIB: 1234567'],
+    'CEP' => ['<end><CEP>24020077</CEP><xLgr>Rua</xLgr><nro>1</nro><xBairro>Centro</xBairro></end>', 'Inf. Obra - CEP: 24020077'],
+    'CEP no exterior' => [
+        '<end><endExt><cEndPost>10001</cEndPost><xCidade>New York</xCidade><xEstProvReg>NY</xEstProvReg></endExt><xLgr>Rua</xLgr><nro>1</nro><xBairro>Centro</xBairro></end>',
+        'Inf. Obra - CEP Ext.: 10001',
+    ],
+    'inscrição imobiliária, depois do código da obra' => [
+        '<inscImobFisc>IM-OBRA-9</inscImobFisc><cObra>123</cObra>',
+        'Inf. Obra - Cód. Obra: 123 | Insc. Imob.: IM-OBRA-9',
+    ],
+]);
+
+it('labels each field of the imóvel group as nota 10 prescribes', function (string $imovel, string $expected) {
+    $xml = str_replace('</infDPS>', '<IBSCBS><imovel>'.$imovel.'</imovel></IBSCBS></infDPS>', $this->xml);
+
+    expect((new DanfseDataBuilder)->build($xml)->informacoesComplementares)->toEndWith(' | '.$expected);
+})->with([
+    'CIB' => ['<cCIB>7654321</cCIB>', 'Inf. Imóvel - CIB: 7654321'],
+    'CEP' => ['<end><CEP>01310100</CEP><xLgr>Av</xLgr><nro>1</nro><xBairro>Bela Vista</xBairro></end>', 'Inf. Imóvel - CEP: 01310100'],
+    'inscrição imobiliária, depois do CIB' => [
+        '<inscImobFisc>IM-000123</inscImobFisc><cCIB>7654321</cCIB>',
+        'Inf. Imóvel - CIB: 7654321 | Insc. Imob.: IM-000123',
+    ],
+]);
+
+it('abbreviates only the contributor text when the complementary information overflows', function () {
+    // Item 2.4.5 da NT 008 v1.03.01: os demais campos saem por inteiro; o corte é em 1997, com reticências.
+    $others = 'Doc. Ref.: NF 4567 | Inf. A. T. Mun.: Observação da administração municipal';
+    $xml = (string) preg_replace('|<xInfComp>.*?</xInfComp>|s', '<xInfComp>'.str_repeat('a', 2500).'</xInfComp><docRef>NF 4567</docRef>', $this->xml);
+    $xml = str_replace('</infNFSe>', '<xOutInf>Observação da administração municipal</xOutInf></infNFSe>', $xml);
+
+    $text = (new DanfseDataBuilder)->build($xml)->informacoesComplementares;
+
+    $kept = 1997 - mb_strlen('Inf. Cont.:  | '.$others);
+    expect($text)->toBe('Inf. Cont.: '.str_repeat('a', $kept).'... | '.$others);
+    expect(mb_strlen($text))->toBe(2000);
+});
+
+it('reduces the contributor text to the ellipsis when the other fields alone overflow the box', function (int $excess) {
+    $fits = 1997 - mb_strlen('Inf. Cont.:  | Inf. A. T. Mun.: ');
+    $xml = str_replace('</infNFSe>', '<xOutInf>'.str_repeat('b', $fits + $excess).'</xOutInf></infNFSe>', $this->xml);
+
+    $text = (new DanfseDataBuilder)->build($xml)->informacoesComplementares;
+
+    expect($text)->toStartWith('Inf. Cont.: ... | Inf. A. T. Mun.: bbb')->toEndWith('b...');
+    expect(mb_strlen($text))->toBe(2000);
+})->with([
+    'um caractere a mais' => [1],
+    'muito além do quadro' => [150],
+]);
+
+it('keeps the other fields whole when they leave no room at all for the contributor text', function () {
+    $others = 'Inf. A. T. Mun.: '.str_repeat('b', 1997 - mb_strlen('Inf. Cont.:  | Inf. A. T. Mun.: '));
+    $xml = str_replace('</infNFSe>', '<xOutInf>'.substr($others, 17).'</xOutInf></infNFSe>', $this->xml);
+
+    expect((new DanfseDataBuilder)->build($xml)->informacoesComplementares)->toBe('Inf. Cont.: ... | '.$others);
+});
+
+it('prints the contributor text whole when the box is filled to its last position', function () {
+    $others = 'Inf. A. T. Mun.: Observação';
+    $whole = str_repeat('a', 1997 - mb_strlen('Inf. Cont.:  | '.$others));
+    $xml = (string) preg_replace('|<xInfComp>.*?</xInfComp>|s', '<xInfComp>'.$whole.'</xInfComp>', $this->xml);
+    $xml = str_replace('</infNFSe>', '<xOutInf>Observação</xOutInf></infNFSe>', $xml);
+
+    expect((new DanfseDataBuilder)->build($xml)->informacoesComplementares)->toBe('Inf. Cont.: '.$whole.' | '.$others);
+});
+
 it('keeps the fixed totals line out of the complementary information', function () {
-    // Nota 10: a linha é fixa e o corte do texto livre não pode prejudicá-la, então
-    // ela não disputa espaço com os dez campos — vive em DanfseTotaisTributos.
+    // Nota 12: a linha é fixa e o corte do texto livre não pode prejudicá-la, então
+    // ela não disputa espaço com os demais campos — vive em DanfseTotaisTributos.
     $data = (new DanfseDataBuilder)->build($this->xml);
 
     expect($data->informacoesComplementares)->not->toContain('Totais Aproximados');

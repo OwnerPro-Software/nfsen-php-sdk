@@ -39,7 +39,7 @@ final readonly class NfseData
          * identificação (NT 008, item 2.4.5).
          *
          * String vazia quando a própria NT manda não exibir: item 99 do código de
-         * tributação nacional. Distinto de `'-'`, que é campo sem dado (nota 12).
+         * tributação nacional. Distinto de `'-'`, que é campo sem dado (nota 14).
          */
         public string $municipioEmitente,
         public DanfseParticipante $emitente,

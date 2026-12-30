@@ -14,6 +14,7 @@ use OwnerPro\Nfsen\Danfse\Data\DanfseTributacaoIbsCbs;
 use OwnerPro\Nfsen\Danfse\Data\DanfseTributacaoMunicipal;
 use OwnerPro\Nfsen\Danfse\Data\NfseData;
 use OwnerPro\Nfsen\Danfse\Formatter;
+use OwnerPro\Nfsen\Danfse\InformacoesComplementaresBuilder;
 use OwnerPro\Nfsen\Danfse\ParticipanteBuilder;
 use OwnerPro\Nfsen\Dps\Enums\IBSCBS\FinNFSe;
 use OwnerPro\Nfsen\Dps\Enums\IBSCBS\IndDest;
@@ -48,6 +49,7 @@ final readonly class DanfseDataBuilder implements BuildsDanfseData
     public function __construct(
         private Formatter $fmt = new Formatter,
         private ParticipanteBuilder $participantes = new ParticipanteBuilder,
+        private InformacoesComplementaresBuilder $informacoesComplementares = new InformacoesComplementaresBuilder,
     ) {}
 
     public function build(string $xmlNfse, ?MarcaDagua $marcaDagua = null): NfseData
@@ -155,7 +157,7 @@ final readonly class DanfseDataBuilder implements BuildsDanfseData
             tribIbsCbs: $this->buildTribIbsCbs($inf, $infDps, $valores, $trib),
             totais: $this->buildTotais($tribMun, $tribFed, $valores, $valNfse, $inf),
             totaisTributos: $this->buildTotaisTributos($totTrib),
-            informacoesComplementares: $this->buildInformacoesComplementares($inf, $infDps, $serv),
+            informacoesComplementares: $this->informacoesComplementares->build($inf, $infDps, $serv),
             // Não sai do XML: cStat descreve como a nota foi gerada, e o cancelamento
             // ou a substituição chegam depois, em evento separado. Ver MarcaDagua.
             marcaDagua: $marcaDagua,
@@ -315,7 +317,7 @@ final readonly class DanfseDataBuilder implements BuildsDanfseData
             beneficioMunicipal: $beneficio,
             calculoBM: $calculoBM,
             totalDeducoesReducoes: $deducoes,
-            // NT 008, item 2.4.5, nota 5: estas duas linhas podem ser suprimidas
+            // NT 008, item 2.4.5, nota 6: estas duas linhas podem ser suprimidas
             // quando NENHUM dos campos da linha tem dado. Sem isso, toda NFS-e sem
             // imunidade nem benefício — a esmagadora maioria — imprime oito traços.
             //
@@ -367,7 +369,7 @@ final readonly class DanfseDataBuilder implements BuildsDanfseData
     }
 
     /**
-     * Nota 6 do item 2.4.5: a linha de PIS/COFINS vale "para as NFS-e emitidas com
+     * Nota 7 do item 2.4.5: a linha de PIS/COFINS vale "para as NFS-e emitidas com
      * data de competência até o final do ano-calendário de 2026".
      *
      * Competência ilegível não suprime nada. `dCompet` é obrigatório no XSD, e deixar
@@ -423,13 +425,13 @@ final readonly class DanfseDataBuilder implements BuildsDanfseData
                 ),
                 56, // @pest-mutate-ignore IncrementInteger,DecrementInteger — 56 é a capacidade da NT 008; 55/57 não representa regressão.
             ),
-            // A NT define este campo como o somatório de cinco origens distintas.
-            exclusoesReducoes: $this->sumCurrency(
+            // NT 008 v1.03.01, item 2.4.5: o somatório pode ser negativo e sai sem o sinal.
+            exclusoesReducoes: $this->unsignedSumCurrency(
                 $this->str($valores->vDescCondIncond->vDescIncond),
+                // Leiaute 1.01: é a parcela que a NT 008 v1.02 somava no lugar de vCalcAjusteBCIBSCBS.
                 $this->str($valIbs?->vCalcReeRepRes), // @pest-mutate-ignore RemoveNullSafeOperator — ?-> redundante com str(?SimpleXMLElement) neste nível; defesa dupla é intencional.
-                // NT 008 não cita as tags da NT 009; parcelas novas inferidas do item 2.3 da NT 009.
                 $this->str($valIbs?->vCalcAjusteBCIBSCBS), // @pest-mutate-ignore RemoveNullSafeOperator — idem.
-                $this->str($valIbs?->vCalcAjusteBCLocImoveis), // @pest-mutate-ignore RemoveNullSafeOperator — idem.
+                $this->str($valores->vAjusteBC?->vAjusteBCIBSCBSComExt), // @pest-mutate-ignore RemoveNullSafeOperator — idem.
                 $this->str($inf->valores->vISSQN),
                 $this->str($trib->tribFed->piscofins?->vPis), // @pest-mutate-ignore RemoveNullSafeOperator — ?-> redundante com str(?SimpleXMLElement) neste nível; defesa dupla é intencional.
                 $this->str($trib->tribFed->piscofins?->vCofins), // @pest-mutate-ignore RemoveNullSafeOperator — ?-> redundante com str(?SimpleXMLElement) neste nível; defesa dupla é intencional.
@@ -475,6 +477,7 @@ final readonly class DanfseDataBuilder implements BuildsDanfseData
         SimpleXMLElement $inf,
     ): DanfseTotais {
         $totCibs = $inf->IBSCBS?->totCIBS; // @pest-mutate-ignore RemoveNullSafeOperator — IBSCBS é minOccurs=0.
+        $valorLiquido = $this->fmt->currency($this->str($valNfse->vLiq));
         $vTotalRet = $this->str($valNfse->vTotalRet);
         // tpRetISSQN = 1 é "Não Retido": há ISSQN apurado, mas ele não é retenção.
         $issqnRetido = $this->str($tribMun->tpRetISSQN, '1') !== '1' ? $this->str($valNfse->vISSQN) : '';
@@ -498,52 +501,44 @@ final readonly class DanfseDataBuilder implements BuildsDanfseData
                     $this->str($tribFed->vRetCSLL),
                     $issqnRetido,
                 ),
-            valorLiquido: $this->fmt->currency($this->str($valNfse->vLiq)),
+            valorLiquido: $valorLiquido,
             // NT 008: "TOTAL DO IBS/CBS" é vIBSTot + vCBS; o líquido com os dois é
             // vTotNF, já somado pelo fisco — não recalculado aqui.
             totalIbsCbs: $this->sumCurrency(
                 $this->str($totCibs?->gIBS?->vIBSTot), // @pest-mutate-ignore RemoveNullSafeOperator — idem.
                 $this->str($totCibs?->gCBS?->vCBS), // @pest-mutate-ignore RemoveNullSafeOperator — idem.
             ),
-            valorLiquidoComIbsCbs: $this->currencyOrDash($this->str($totCibs?->vTotNF)), // @pest-mutate-ignore RemoveNullSafeOperator — idem.
+            // NT 008 v1.03.01, item 2.4.5: sem o grupo IBSCBS na DPS, o campo reflete o vLiq.
+            valorLiquidoComIbsCbs: isset($inf->DPS->infDPS->IBSCBS)
+                ? $this->currencyOrDash($this->str($totCibs?->vTotNF)) // @pest-mutate-ignore RemoveNullSafeOperator — idem.
+                : $valorLiquido,
         );
     }
 
     /**
-     * `TCTribTotal` é um `xs:choice` de quatro ramos e só dois são lidos aqui —
-     * de propósito.
-     *
-     * A nota 10 fixa a linha em três posições, "Federais / Estaduais / Municipais",
-     * e a tabela do item 2.4.5 só as alimenta de `totTrib/vTotTrib/` ou
-     * `totTrib/pTotTrib/`, cada um com o trio Fed/Est/Mun. Os outros dois ramos não
-     * têm onde entrar: `pTotTribSN` é percentual único da alíquota do Simples
-     * Nacional, que não se decompõe nas três esferas — repeti-lo nas três o
-     * triplicaria, e escolher uma seria arbitrário —, e `indTotTrib` vale zero
-     * justamente para declarar que não se informa total algum (Decreto 8.264/2014).
-     * Nenhum dos dois é citado uma vez sequer na NT 008.
-     *
-     * Com qualquer um deles, portanto, a linha sai com o traço da nota 12, que é o
-     * que a NT manda imprimir em campo sem informação no XML. Não "conserte" isso
-     * mapeando `pTotTribSN` para as três posições.
+     * `indTotTrib` declara que não se informa total algum (Decreto 8.264/2014): com ele
+     * a linha sai com o traço que a nota 14 manda imprimir em campo sem informação.
      */
     private function buildTotaisTributos(SimpleXMLElement $totTrib): DanfseTotaisTributos
     {
         $p = $totTrib->pTotTrib;
         $v = $totTrib->vTotTrib;
+        $simplesNacional = $this->str($totTrib->pTotTribSN);
 
         return new DanfseTotaisTributos(
             federais: $this->totalTributo($this->str($p?->pTotTribFed), $this->str($v?->vTotTribFed)), // @pest-mutate-ignore RemoveNullSafeOperator — ?-> redundante com str(?SimpleXMLElement); defesa dupla é intencional.
             estaduais: $this->totalTributo($this->str($p?->pTotTribEst), $this->str($v?->vTotTribEst)), // @pest-mutate-ignore RemoveNullSafeOperator — idem.
             municipais: $this->totalTributo($this->str($p?->pTotTribMun), $this->str($v?->vTotTribMun)), // @pest-mutate-ignore RemoveNullSafeOperator — idem.
+            simplesNacional: $simplesNacional !== '' ? $this->fmt->percent($simplesNacional) : null,
         );
     }
 
     /**
-     * Nota 10 do item 2.4.5: os totais aproximados podem vir "com valores monetários
-     * OU percentuais". O leiaute reflete isso em dois grupos irmãos, `pTotTrib` e
+     * Nota 12 do item 2.4.5: os totais aproximados podem vir "com valores monetários
+     * ou percentuais". O leiaute reflete isso em dois grupos irmãos, `pTotTrib` e
      * `vTotTrib`; o percentual vem primeiro por ser o que o modelo do Anexo I mostra.
      *
-     * Sem nenhum dos dois, `currency('')` já devolve o traço da nota 12.
+     * Sem nenhum dos dois, `currency('')` já devolve o traço da nota 14.
      */
     private function totalTributo(string $percentual, string $monetario): string
     {
@@ -552,73 +547,6 @@ final readonly class DanfseDataBuilder implements BuildsDanfseData
         }
 
         return $this->fmt->currency($monetario);
-    }
-
-    /**
-     * Campo "INFORMAÇÕES COMPLEMENTARES" do item 2.4.5.
-     *
-     * Não é o `xInfComp` sozinho. A NT manda unir dez campos espalhados pelo leiaute,
-     * cada um com seu rótulo, na ordem da tabela e separados por pipes; as notas 7, 8
-     * e 9 fixam os rótulos de substituição, de obra/imóvel e de evento. Campo ausente
-     * some junto com o rótulo — imprimir "Cod. Obra: -" numa nota que não é de obra
-     * gastaria a linha e sugeriria um dado que não existe.
-     *
-     * A linha de "Totais Aproximados dos Tributos" (nota 10) não entra aqui: a NT a
-     * declara fixa e imune ao corte, e por isso o template a imprime à parte, fora da
-     * área que trunca. Ver `DanfseTotaisTributos::linhaNt008()`.
-     */
-    private function buildInformacoesComplementares(
-        SimpleXMLElement $inf,
-        SimpleXMLElement $infDps,
-        SimpleXMLElement $serv,
-    ): string {
-        $infoCompl = $serv->infoCompl;
-
-        $fields = [
-            'Inf. Cont.: ' => $this->str($infoCompl?->xInfComp), // @pest-mutate-ignore RemoveNullSafeOperator — ?-> redundante com str(?SimpleXMLElement); defesa dupla é intencional.
-            'NFS-e Subst.: ' => $this->str($infDps->subst?->chSubstda), // @pest-mutate-ignore RemoveNullSafeOperator — idem.
-            'Doc. Ref.: ' => $this->str($infoCompl?->docRef), // @pest-mutate-ignore RemoveNullSafeOperator — idem.
-            'Cod. Obra: ' => $this->str($serv->obra?->cObra), // @pest-mutate-ignore RemoveNullSafeOperator — idem.
-            'Insc. Imob.: ' => $this->str($infDps->IBSCBS?->imovel?->inscImobFisc), // @pest-mutate-ignore RemoveNullSafeOperator — idem.
-            'Cod. Evt.: ' => $this->str($serv->atvEvento?->idAtvEvt), // @pest-mutate-ignore RemoveNullSafeOperator — idem.
-            'Doc. Tec.: ' => $this->str($infoCompl?->idDocTec), // @pest-mutate-ignore RemoveNullSafeOperator — idem.
-            'Núm. Ped.: ' => $this->str($infoCompl?->xPed), // @pest-mutate-ignore RemoveNullSafeOperator — idem.
-            'Item Ped.: ' => $this->itensDoPedido($infoCompl),
-            'Inf. A. T. Mun.: ' => $this->str($inf->xOutInf),
-        ];
-
-        $filled = array_filter($fields, fn (string $value): bool => $value !== '');
-
-        $text = implode(' | ', array_map(
-            static fn (string $label, string $value): string => $label.$value,
-            array_keys($filled),
-            $filled,
-        ));
-
-        // Item 2.4.5: reticências acima de 1997 caracteres, num campo de 2000. Nenhum dos
-        // dez campos preenchido, o quadro leva o traço da nota 12, e não área em branco —
-        // a linha fixa de totais aproximados da nota 10 sai à parte, em célula própria.
-        return $text !== '' ? $this->fmt->limit($text, 1997) : '-'; // @pest-mutate-ignore IncrementInteger,DecrementInteger — 1997 vem da NT 008.
-    }
-
-    /**
-     * Itens do pedido, que o XSD deixa repetir até 99 vezes (`gItemPed/xItemPed`).
-     *
-     * A NT reserva um rótulo só — "Item Ped.:" — para todos eles, então os números
-     * saem numa lista; um rótulo por item consumiria a linha inteira.
-     */
-    private function itensDoPedido(?SimpleXMLElement $infoCompl): string
-    {
-        $itens = [];
-
-        foreach ($infoCompl?->gItemPed->xItemPed ?? [] as $item) { // @pest-mutate-ignore RemoveNullSafeOperator — idem; `?? []` cobre o nó ausente.
-            $value = $this->str($item);
-            if ($value !== '') {
-                $itens[] = $value;
-            }
-        }
-
-        return implode(', ', $itens);
     }
 
     /** Alguma das descrições da linha tem conteúdo? '-' é a marca de campo vazio. */
@@ -633,17 +561,27 @@ final readonly class DanfseDataBuilder implements BuildsDanfseData
         return $value !== '' ? $this->fmt->currency($value) : '-'; // @pest-mutate-ignore EmptyStringToNotEmpty — currency() já retorna '-' para ''; guard é defensivo.
     }
 
+    private function unsignedSumCurrency(string ...$values): string
+    {
+        $sum = $this->sum(...$values);
+
+        return $this->currencyOfSum($sum === null ? null : abs($sum));
+    }
+
     private function sumCurrency(string ...$values): string
     {
-        $sum = 0.0;
-        $hasValue = false;
-        foreach ($values as $v) {
-            if ($v !== '') {
-                $sum += (float) $v; // @pest-mutate-ignore RemoveDoubleCast — PHP coage string numérica em +=; cast torna intent explícito.
-                $hasValue = true;
-            }
-        }
+        return $this->currencyOfSum($this->sum(...$values));
+    }
 
-        return $hasValue ? $this->fmt->currency((string) $sum) : '-'; // @pest-mutate-ignore RemoveStringCast — currency aceita string|float; cast alinha com assinatura string-first.
+    private function currencyOfSum(?float $sum): string
+    {
+        return $sum === null ? '-' : $this->fmt->currency($sum);
+    }
+
+    private function sum(string ...$values): ?float
+    {
+        $filled = array_filter($values, static fn (string $value): bool => $value !== '');
+
+        return $filled === [] ? null : array_sum(array_map(floatval(...), $filled)); // @pest-mutate-ignore UnwrapArrayMap — array_sum já coage string numérica; o map deixa o tipo explícito.
     }
 }

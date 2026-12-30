@@ -8,7 +8,7 @@
 | Data | O que saiu | Efeito no SDK |
 |---|---|---|
 | 02/12 | NT 009 **v1.02** (capa de 23/10/2026) e Anexo VI v1.04.02 | Quatro itens novos, 2.17 a 2.20. O resto do texto é o da v1.01 |
-| 02/12 e 15/12 | NT 008 **v1.03** e **v1.03.01** | DANFSe padrão redefinido ("DANFSe v2.1") e DANFSe Especial. **Não adotada**: item D1 de [`adequacoes-pendentes.md`](adequacoes-pendentes.md) |
+| 02/12 e 15/12 | NT 008 **v1.03** e **v1.03.01** | DANFSe padrão redefinido ("DANFSe v2.1") e DANFSe Especial. **DANFSe v2.1 implementado**, salvo os campos do Simples: item D1 de [`adequacoes-pendentes.md`](adequacoes-pendentes.md) |
 | 07/12 | Release 3 da NT 009 na Produção Restrita | Pacote `esquemas-xsd-producao-restrita-20261208` |
 | 08/12 | Releases 1, 2 e 3 da NT 009 **em produção**, "liberado apenas na API", em endereços novos (v2) | **Implementado**: leiaute `v1.02`, no lugar do `nt009` |
 | 08/12 | Pacote `esquemas-xsd-v1.02-20261208`, de produção, idêntico byte a byte ao da Produção Restrita | É o conteúdo de `storage/schemes/v1.02/` |
@@ -59,7 +59,7 @@ a data, o ambiente em que está valendo e o que o SDK implementa dela.
 | 005 | 1.1 | 19/11/2025 | Novos fatos geradores, locação de bens móveis, doação, estorno de crédito | Fora de produção; parte chegou à Produção Restrita pela NT 009 | **Não implementada** |
 | 006 | — | 22/01/2026 | Leiaute da NFS-e Via (pedágio) | — | Fora do escopo |
 | 007 | 1.0 | 07/02/2026 | `indZFMALC`, domínios de PIS/COFINS, esclarecimentos | PIS/COFINS em produção desde 09/02/2026 | **Parcial** — PIS/COFINS sim; `indZFMALC` não está em nenhum XSD |
-| 008 | 1.03.01 | 15/12/2026 (v1.0: 05/05/2026; v1.01: 30/06/2026; v1.02: 14/07/2026; v1.03: 02/12/2026) | Especificação do DANFSe | Produção; a API de DANFSe do ADN saiu do ar em 03/08/2026 | **Implementada até a v1.02.** A v1.03.01 (DANFSe v2.1) não foi adotada |
+| 008 | 1.03.01 | 15/12/2026 (v1.0: 05/05/2026; v1.01: 30/06/2026; v1.02: 14/07/2026; v1.03: 02/12/2026) | Especificação do DANFSe | Produção; a API de DANFSe do ADN saiu do ar em 03/08/2026 | **Implementada**: DANFSe v2.1, da v1.03.01. Faltam os campos do Simples Nacional, à espera de XSD, e o DANFSe Especial |
 | 009 | 1.02 | 23/10/2026, publicada em 02/12/2026 (v1.01: 11/09/2026) | Reestruturação da DPS, Simples Nacional, notas de ajuste, condomínios, chave com a série da DPS | **Produção desde 08/12/2026**, Releases 1 a 3, no segundo ambiente (endereços v2) | **Parcial** — leiaute opcional `v1.02` |
 | 010 | 1.00 | 11/09/2026 | NFS-e Via v1.01 e evento de Manifestação do Adquirente | — | Fora do escopo |
 | 011 | 1.0 | 18/12/2026 | NFS-e Digi, das plataformas digitais (preliminar) | — | Fora do escopo |
@@ -72,8 +72,8 @@ exige do código está em [`adequacoes-pendentes.md`](adequacoes-pendentes.md).
 
 1. ~~**NT 008 v1.02: PIS/COFINS retidos no DANFSe.**~~ Era a única lacuna que atingia a
    produção. Corrigida depois deste levantamento.
-2. **NT 008 v1.03.01: DANFSe v2.1.** Muda a posição de quase todos os campos do DANFSe
-   padrão, troca rótulos e cria o bloco do Simples Nacional. Item D1.
+2. ~~**NT 008 v1.03.01: DANFSe v2.1.**~~ Feito depois desta atualização, salvo os
+   campos do Simples Nacional, que esperam XSD, e o DANFSe Especial. Item D1.
 3. **Grupos da NT 009 que o leiaute `v1.02` ainda não monta**: `imovel`, `comExt`,
    `vAjusteBC/documentos`, `vAjusteBCIBSCBSComExt`, `bensMoveis`, `condominios` e
    `atvEvento/cMun`. A NT 009 está em produção desde 08/12/2026, no segundo ambiente;
@@ -188,7 +188,8 @@ NT 008 v1.03, de 02/12/2026, corrigida pela v1.03.01 em 15/12/2026:
   `vAjusteBCISSQN + vCalcAjusteBCISSQN`, a fórmula que o SDK já usava no leiaute novo.
 
 A nota não traz data de vigência. Os campos do Simples Nacional que ela manda imprimir
-vêm de tags que nenhum XSD publicado tem. Nada da v1.03 foi adotado: o SDK segue a v1.02.
+vêm de tags que nenhum XSD publicado tem. O SDK adotou o DANFSe v2.1 depois desta
+atualização, sem esses campos e sem o DANFSe Especial.
 
 ### NT 009 — reestruturação da DPS (parcial)
 

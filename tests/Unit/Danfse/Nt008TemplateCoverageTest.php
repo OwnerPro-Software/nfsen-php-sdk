@@ -26,7 +26,15 @@ $FIXTURE = __DIR__.'/../../fixtures/nt008/campos-2.4.5.json';
  */
 $SEM_ROTULO = [
     'SERVIÇO PRESTADO :: DESCRIÇÃO DO CÓDIGO DE TRIBUTAÇÃO NACIONAL / MUNICIPAL' => 'a observação da própria linha diz "Não há título (label) deste campo no DANFSe"',
-    'IDENTIFICAÇÃO E ASSINATURA :: Nº NFS-E / CHAVE NFS-E' => 'canhoto, declarado opcional pela nota 11 do item 2.4.5',
+    'IDENTIFICAÇÃO E ASSINATURA :: Nº NFS-E / CHAVE NFS-E' => 'canhoto, declarado opcional pela nota 13 do item 2.4.5',
+    // Linhas que a nota 6 deixa suprimir sem dado no XML — e não há dado possível: as
+    // tags do Simples Nacional não estão em nenhum XSD publicado.
+    'SERVIÇO PRESTADO :: CÓDIGO DA ATIVIDADE DO SIMPLES NACIONAL' => 'linha suprimível (nota 6), tag fora de qualquer XSD',
+    'SIMPLES NACIONAL :: RECEITA BRUTA NO SIMPLES NACIONAL' => 'bloco suprimível (notas 5 e 6 e Anexo I), tag fora de qualquer XSD',
+    'SIMPLES NACIONAL :: ALÍQ. TOTAL DO IBS NO SIMPLES NACIONAL' => 'idem',
+    'SIMPLES NACIONAL :: VALOR APURADO DO IBS NO SIMPLES NACIONAL' => 'idem',
+    'SIMPLES NACIONAL :: ALÍQ. DA CBS NO SIMPLES NACIONAL' => 'idem',
+    'SIMPLES NACIONAL :: VALOR APURADO DA CBS NO SIMPLES NACIONAL' => 'idem',
 ];
 
 /** Ignora caixa, acento e pontuação — o que sobra é o texto do rótulo. */
