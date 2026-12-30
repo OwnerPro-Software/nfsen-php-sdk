@@ -269,3 +269,50 @@ it('keeps querying the distribution at the only ADN address that serves it, in t
 
     Http::assertSent(fn (Request $request): bool => str_starts_with($request->url(), 'https://adn.nfse.gov.br/contribuintes/DFe/1'));
 });
+
+/** @return array{url: string, timeout: int|float, connect_timeout: int|float} */
+function consultaObservada(Closure $consulta): array
+{
+    $observado = [];
+    Http::fake(function (Request $request, array $options) use (&$observado) {
+        $observado = ['url' => $request->url(), 'timeout' => $options['timeout'], 'connect_timeout' => $options['connect_timeout']];
+
+        return Http::response(json_decode((string) file_get_contents(__DIR__.'/../fixtures/responses/consultar_nfse.json'), true), 200);
+    });
+
+    $consulta();
+
+    return $observado;
+}
+
+it('gives one client its own timeout and keeps everything else from the configuration, leiaute included', function () {
+    config(['nfsen.leiaute' => 'v1.02', 'nfsen.timeout' => 45, 'nfsen.connect_timeout' => 7]);
+
+    $observado = consultaObservada(fn () => NfsenClient::for(makeIcpBrPfxContent(), 'secret', '9999999', NfseAmbiente::PRODUCAO, timeout: 8)
+        ->consultar()->nfse(makeV102ChaveAcesso()));
+
+    expect($observado)->toBe([
+        'url' => 'https://sefin.nfse.gov.br/v2/nfse/'.makeV102ChaveAcesso(),
+        'timeout' => 8,
+        'connect_timeout' => 7,
+    ]);
+});
+
+it('follows nfsen.timeout when for() is given no timeout', function () {
+    config(['nfsen.timeout' => 45]);
+
+    $observado = consultaObservada(fn () => NfsenClient::for(makeIcpBrPfxContent(), 'secret', '9999999')->consultar()->nfse(makeChaveAcesso()));
+
+    expect($observado['timeout'])->toBe(45);
+});
+
+it('uses the timeout argument, or 30 seconds without it, when there is no Laravel config', function (?int $timeout, int $expected) {
+    config(['nfsen' => null]);
+
+    $observado = consultaObservada(fn () => NfsenClient::for(makeIcpBrPfxContent(), 'secret', '9999999', timeout: $timeout)->consultar()->nfse(makeChaveAcesso()));
+
+    expect($observado['timeout'])->toBe($expected);
+})->with([
+    'com o argumento' => [8, 8],
+    'sem o argumento' => [null, 30],
+]);

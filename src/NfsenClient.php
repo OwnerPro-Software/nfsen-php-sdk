@@ -50,6 +50,8 @@ use SensitiveParameter;
  */
 final readonly class NfsenClient implements CancelsNfse, EmitsNfse, QueriesDistribuicao, QueriesNfse, SubstitutesNfse
 {
+    private const int DEFAULT_TIMEOUT = 30; // @pest-mutate-ignore IncrementInteger,DecrementInteger — declaração de constante não conta como linha coberta; os testes fixam os 30 segundos.
+
     public function __construct(
         private EmitsNfse $emitter,
         private CancelsNfse $canceller,
@@ -62,6 +64,8 @@ final readonly class NfsenClient implements CancelsNfse, EmitsNfse, QueriesDistr
      * @param  bool|null  $danfse  `true`/`false` forçam ligar ou desligar o auto-render;
      *                             `null` (default) segue `config('nfsen.auto_danfse')`
      * @param  Leiaute|null  $leiaute  `null` (default) segue `config('nfsen.leiaute')`
+     * @param  int|null  $timeout  em segundos, só para este cliente; `null` (default) segue
+     *                             `config('nfsen.timeout')`
      */
     public static function for(
         #[SensitiveParameter] string $pfxContent,
@@ -70,10 +74,11 @@ final readonly class NfsenClient implements CancelsNfse, EmitsNfse, QueriesDistr
         ?NfseAmbiente $ambiente = null,
         ?bool $danfse = null,
         ?Leiaute $leiaute = null,
+        ?int $timeout = null,
     ): self {
         $danfse ??= function_exists('config') && config('nfsen.auto_danfse');
 
-        return self::buildFor($pfxContent, $senha, $prefeitura, $ambiente, $danfse, $leiaute);
+        return self::buildFor($pfxContent, $senha, $prefeitura, $ambiente, $danfse, $leiaute, $timeout);
     }
 
     private static function buildFor(
@@ -83,6 +88,7 @@ final readonly class NfsenClient implements CancelsNfse, EmitsNfse, QueriesDistr
         ?NfseAmbiente $ambiente,
         bool $danfse,
         ?Leiaute $leiaute,
+        ?int $timeout,
     ): self {
         if (function_exists('config') && config('nfsen') !== null) {
             /** @var array{ambiente: int|string, timeout: int, connect_timeout: int, signing_algorithm: string, ssl_verify: bool, validate_identity: bool, auto_danfse?: bool, leiaute?: string} $config */
@@ -93,7 +99,7 @@ final readonly class NfsenClient implements CancelsNfse, EmitsNfse, QueriesDistr
                 senha: $senha,
                 prefeitura: $prefeitura,
                 ambiente: $ambiente ?? NfseAmbiente::fromConfig($config['ambiente']),
-                timeout: $config['timeout'],
+                timeout: $timeout ?? $config['timeout'],
                 signingAlgorithm: $config['signing_algorithm'],
                 sslVerify: $config['ssl_verify'],
                 connectTimeout: $config['connect_timeout'],
@@ -108,6 +114,7 @@ final readonly class NfsenClient implements CancelsNfse, EmitsNfse, QueriesDistr
             senha: $senha,
             prefeitura: $prefeitura,
             ambiente: $ambiente ?? NfseAmbiente::HOMOLOGACAO,
+            timeout: $timeout ?? self::DEFAULT_TIMEOUT,
             danfse: $danfse,
             leiaute: $leiaute ?? Leiaute::V101,
         );
@@ -122,7 +129,7 @@ final readonly class NfsenClient implements CancelsNfse, EmitsNfse, QueriesDistr
         #[SensitiveParameter] string $senha,
         string $prefeitura,
         NfseAmbiente $ambiente = NfseAmbiente::HOMOLOGACAO,
-        int $timeout = 30,
+        int $timeout = self::DEFAULT_TIMEOUT,
         string $signingAlgorithm = 'sha1',
         bool $sslVerify = true,
         ?string $prefeiturasJsonPath = null,

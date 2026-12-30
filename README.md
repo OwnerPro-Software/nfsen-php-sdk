@@ -61,6 +61,19 @@ NFSE_LEIAUTE=v1.01                   # v1.01 (padrao) ou v1.02 (NT 009, SEFIN v2
 
 A variavel `NFSE_VALIDATE_IDENTITY` (padrao: `true`) controla se o SDK verifica que o CNPJ ou CPF do certificado digital corresponde ao prestador informado na DPS antes de enviar a requisicao. Desative (`false`) apenas quando um representante legal (contador ou procurador com procuracao eletronica) emite notas em nome de terceiros.
 
+#### Timeout por cliente
+
+`NFSE_TIMEOUT` vale para todos os clientes. Para um cliente só, por exemplo o da consulta
+feita logo depois de um timeout na emissão, passe `timeout:` a `for()`:
+
+```php
+$client = NfsenClient::for($pfxContent, $senha, $prefeitura, timeout: 8);
+```
+
+Todo o resto continua vindo da configuração, o leiaute incluído. Não use
+`forStandalone()` para isso: ele não lê a configuração e assume `Leiaute::V101`, o que
+em produção é outro endereço da SEFIN (ver "Leiaute 1.02 (NT 009)").
+
 ### Standalone (sem Laravel)
 
 ```php
