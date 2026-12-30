@@ -8,6 +8,11 @@ Este documento é só o levantamento. Na data dele, nada do que está listado ti
 alterado. Os itens A1 a A4 foram feitos em seguida; os itens B ficaram em espera, sem
 decisão de desenho tomada.
 
+**Atualizado em 29/12/2026**, sobre `90eb6b4`: a NT 009 entrou em produção em 08/12/2026
+como leiaute 1.02, num segundo ambiente. O leiaute `nt009` do SDK virou o `v1.02` (itens
+A5 e A6, feitos), o gatilho dos itens B disparou e a NT 008 ganhou a v1.03.01 (item D1,
+novo). Onde este documento diz "leiaute `nt009`", leia `v1.02`.
+
 ## Resumo
 
 | # | Item | Origem | Atinge a produção hoje? | Depende de | Tamanho |
@@ -16,6 +21,10 @@ decisão de desenho tomada.
 | A2 | ~~Trocar a referência da NT 008 para a v1.02~~ — **feito** | NT 008 v1.02 | Não (é a base dos testes) | A1 | Médio |
 | A3 | ~~Data em que a API de DANFSe saiu do ar~~ — **feito** | NT 008 v1.01 | Documentação e a mensagem de um aviso | Nada | Mínimo |
 | A4 | ~~Distribuição: `cpfConsulta` e `TipoConsulta`~~ — **feito pelo manual, sem o swagger** | Manual do ADN v1.1 | A confirmar | Swagger atual do ADN | Pequeno |
+| A5 | ~~Leiaute 1.02 e SEFIN v2~~ — **feito, pelo XSD e pelo swagger** | NT 009 v1.02; pacote de 08/12/2026 | O leiaute opcional não correspondia a ambiente algum | Nada | Médio |
+| A6 | ~~Chave com letras no código aleatório~~ — **feito** | NT 009 v1.02, 2.17 | Recusava a chave de nota emitida no segundo ambiente | Nada | Pequeno |
+| A7 | `GET /DFe/PrimeiroNSU/{data}` na distribuição | Manual do ADN v1.2 | Não (método novo) | Swagger atual de `adn.nfse.gov.br/contribuintes` | Pequeno |
+| D1 | DANFSe v2.1 | NT 008 v1.03.01 | A confirmar: a nota não traz data de vigência | Decisão de escopo | Grande |
 | B1 | `vAjusteBC/documentos` | NT 009, 2.3 | Não | Decisão de API | Grande |
 | B2 | `vAjusteBCIBSCBSComExt` | NT 009, 2.13 | Não | B3 | Pequeno |
 | B3 | `comExt` reestruturado | NT 009, 2.12 | Não | Decisão de API | Médio |
@@ -27,9 +36,9 @@ decisão de desenho tomada.
 | B9 | Recusa nos sub-builders e teste dourado mais largo | Revisão da `v3.0.0-rc6` | Não | Nada | Pequeno |
 | C1 a C5 | Simples Nacional, notas de ajuste, `gPgtoVinc`, `indZFMALC`, doação e estorno | NT 005, 007 e 009 | Não | **XSD que não foi publicado** | — |
 
-Os itens A valem para o leiaute de produção. Os itens B só passam a importar quando a
-produção adotar o leiaute da NT 009, o que não tem data: estão **em espera**, com o
-gatilho descrito na seção B. Os itens C não podem ser feitos.
+Os itens A valem para o que já está em produção. Os itens B só passam a ser obrigatórios
+quando os endereços do primeiro ambiente forem desligados, o que não tem data: ver a
+seção B. Os itens C não podem ser feitos.
 
 ## A. Corrigir no que já vale em produção
 
@@ -127,11 +136,91 @@ produção. A página de implantações registra a alternância de perfis na pro
 31/10/2026 só para o Emissor Nacional, e na Produção Restrita em 25/11/2026 para a API
 da SEFIN. A API do ADN não é citada.
 
+### A5. Leiaute 1.02 e SEFIN v2 — feito
+
+Em 08/12/2026 as Releases 1, 2 e 3 da NT 009 entraram em produção como leiaute 1.02, em
+`sefin.nfse.gov.br/v2`, que só aceita esse leiaute. O endereço de sempre segue com o
+1.01. O leiaute `nt009` do SDK seguia o pacote de 24/11/2026, que se declarava 1.01, e
+usava o endereço antigo.
+
+Feito: `Leiaute::V102`, com o pacote `esquemas-xsd-v1.02-20261208` sem alteração,
+`versao="1.02"` na DPS e no pedido de evento, e a SEFIN v2 em produção.
+
+Conferido nos swaggers do segundo ambiente, lidos em 29/12/2026 e guardados em
+`storage/schemes/`:
+
+- `SefinNacional-v2-swagger.json`: mesmas rotas e mesmas respostas do primeiro ambiente,
+  sob `/v2/`. `MensagemProcessamento` perde o campo `mensagem`.
+- `ADN-v2-Recepcao-swagger.json`: só `GET /versao` e `POST /DFe`, a recepção de lotes.
+  Não há distribuição ao contribuinte no v2, então ela segue em `adn.nfse.gov.br`.
+
+**Segue em aberto**, porque nenhum documento foi enviado:
+
+- Se a distribuição de `adn.nfse.gov.br/contribuintes` traz as notas emitidas no segundo
+  ambiente. O manual do ADN v1.2 lista os dois ambientes sem dizer.
+- Se a SEFIN v2 aceita evento de uma nota emitida no primeiro ambiente.
+- O endereço v2 da Produção Restrita, se existir. A página de endereços do portal lista
+  um ambiente só.
+
+### A6. Chave com letras no código aleatório — feito
+
+NT 009 v1.02, item 2.17: os nove dígitos aleatórios da chave viram a série da DPS (5) e
+um código alfanumérico (4). `ValidatesChaveAcesso` exigia dígitos e recusava a chave
+antes de qualquer envio, inclusive a de nota de terceiro recebida pela distribuição.
+
+### A7. `GET /DFe/PrimeiroNSU/{data}`
+
+O manual do ADN v1.2, de 09/12/2026, descreve o método: devolve o primeiro NSU gerado
+para o contribuinte na data informada. O histórico de versões do mesmo manual o atribui
+à "API DF-e para municípios". O manual não mostra o formato da data nem o da resposta,
+e o `ADN-Contribuinte-swagger.json` embutido não traz o método.
+
+**Antes de implementar:** o swagger atual de `adn.nfse.gov.br/contribuintes/docs`. O do
+ADN v2 não traz o método.
+
+## D. DANFSe
+
+### D1. DANFSe v2.1 (NT 008 v1.03.01)
+
+A NT 008 v1.03, de 02/12/2026, corrigida pela v1.03.01 em 15/12/2026, redefine o DANFSe
+padrão. O SDK segue a v1.02 ("DANFSe v2.0").
+
+| Mudança | Tamanho |
+|---|---|
+| Cabeçalho: "DANFSe v2.1" | Mínimo |
+| Posição de quase todos os campos da tabela 2.4.5: as linhas novas empurram as de baixo | Grande: template, CSS e a fixture `campos-2.4.5.json` |
+| Campo "Reg. Apur. Tributária pelo SN para IBS/CBS" (`prest/regTrib/regApIBSCBSSN`) | Depende de C1 para existir na NFS-e |
+| Campo "Código da Atividade do Simples Nacional" (`serv/cServ/cAtvSN`) | Idem |
+| Bloco "Simples Nacional": receita bruta, alíquotas e valores de IBS e CBS | Idem. Pode ser suprimido para não optante (item 2.3.3) |
+| Rótulos: "Total de Ajustes (Deduções/Reduções)", "Ajustes da Base de Cálculo", "Base de Cálculo Após Ajustes" | Pequeno |
+| Caminhos de tag do leiaute 1.02 (`infDPS/dest`, `vAjusteBC`) | O SDK já lê as duas posições |
+| "Total de Ajustes" do ISSQN = `vAjusteBCISSQN + vCalcAjusteBCISSQN` | Nada: é a fórmula que o SDK já usa |
+| Informações complementares: todos os campos por inteiro, salvo `xInfCom`, abreviado por último | A conferir contra o que o SDK faz |
+| Seção 3: DANFSe Especial, dos subitens 99.02 a 99.05 | Grande. Fora do que o SDK emite |
+
+**A decidir antes de começar.**
+
+- A nota não traz data de vigência, e não diz se a NFS-e do leiaute 1.01 passa a ser
+  impressa no modelo v2.1.
+- Os campos do Simples vêm de tags que nenhum XSD publicado tem. Imprimi-los agora é
+  ler um caminho que só a NT 008 nomeia.
+- `tools/extract-nt008.py` precisa ser conferido contra o PDF novo, como foi na v1.02.
+
 ## B. Adequar ao leiaute da NT 009
 
 Tudo aqui é no leiaute `nt009`. O leiaute padrão não muda em nenhum byte.
 
 ### Em espera desde 26/11/2026
+
+**O gatilho disparou em 08/12/2026:** a NT 009 está em produção, no segundo ambiente. O
+primeiro continua aceitando os grupos antigos, então nada parou. O prazo real de B1, B3
+e B4 passa a ser a data de desligamento dos endereços do primeiro ambiente, que o portal
+promete em nota técnica própria. Quem emite um desses grupos não consegue usar o leiaute
+`v1.02` até a adequação sair. O pacote de 08/12/2026 mudou dois pontos dos grupos abaixo:
+`gAjusteBCLocImoveis` caiu de 1000 para 10 ocorrências (B4), e em `gDesconto` o
+`xTpDesconto` vem antes do `vDesconto` (B6).
+
+O texto abaixo é o de 26/11/2026.
 
 Decisão: nenhum item de B será feito antes de haver algo concreto em produção.
 
@@ -256,7 +345,7 @@ específica para o DANFSe dos novos fatos geradores.
 
 | # | O que | Onde está descrito | O que destrava |
 |---|---|---|---|
-| C1 | Simples Nacional: `opSimpNac` 4, `regApIBSCBSSN`, `cAtvSN`, `gTribSN` | NT 009, 2.4 | Pacote de XSD com os campos |
+| C1 | Simples Nacional: `opSimpNac` 4, `regApIBSCBSSN`, `cAtvSN`, `gTribSN` | NT 009, 2.4 | Pacote de XSD com os campos. É a Release 4 do cronograma, "em desenvolvimento" em 24/12/2026 |
 | C2 | Notas de crédito e de débito: `finNFSe` 1 e 2, `tpNFSeCredito`, `tpNFSeDebito` | NT 009, 2.2 | Idem. O enum `FinNFSe` só tem o caso `Regular` |
 | C3 | `gPgtoVinc` | NT 009, 2.8 | Idem |
 | C4 | `indZFMALC` | NT 007, 2.a; Anexo VI v1.04.01 | Idem |
@@ -264,6 +353,9 @@ específica para o DANFSe dos novos fatos geradores.
 
 O sinal é entrada nova em "Atualizações e Implantações" ou pacote novo em "Documentação
 Técnica (Homologação/testes)".
+
+Conferido em 29/12/2026 contra o pacote de 08/12/2026, o de produção: nenhum dos cinco
+está lá. `TSOpSimpNac` segue com 1, 2 e 3, e `finNFSe`, só com 0.
 
 ## Conferido, sem ação
 

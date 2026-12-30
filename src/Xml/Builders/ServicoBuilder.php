@@ -73,7 +73,7 @@ final readonly class ServicoBuilder
 
         $this->appendOptional($doc, $el, 'cNBS', $cServ->cNBS);
         $this->appendOptional($doc, $el, 'cIntContrib', $cServ->cIntContrib);
-        if ($this->leiaute === Leiaute::Nt009) {
+        if ($this->leiaute === Leiaute::V102) {
             $el->appendChild($this->text($doc, 'xDescServ', $cServ->xDescServ));
         }
 

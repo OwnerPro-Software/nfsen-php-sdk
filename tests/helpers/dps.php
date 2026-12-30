@@ -215,7 +215,7 @@ function childNames(string $xml, string $xpath): array
 
 function nt009Xml(DpsData $data): string
 {
-    return (new DpsBuilder(makeXsdValidator(Leiaute::Nt009), Leiaute::Nt009))->buildAndValidate($data);
+    return (new DpsBuilder(makeXsdValidator(Leiaute::V102), Leiaute::V102))->buildAndValidate($data);
 }
 
 function xpathValue(string $xml, string $xpath): string

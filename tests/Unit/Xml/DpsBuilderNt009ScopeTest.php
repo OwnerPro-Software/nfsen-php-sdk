@@ -25,7 +25,7 @@ it('translates vDR to vAjusteBC/vAjusteBCISSQN', function () {
 });
 
 it('refuses a group the NT 009 layout restructured', function (Closure $data, string $path) {
-    $builder = new DpsBuilder(makeXsdValidator(Leiaute::Nt009), Leiaute::Nt009);
+    $builder = new DpsBuilder(makeXsdValidator(Leiaute::V102), Leiaute::V102);
     $message = sprintf('O grupo %s ainda não é suportado no leiaute da NT 009.', $path);
 
     expect(fn () => $builder->build($data()))->toThrow(InvalidDpsArgument::class, $message);

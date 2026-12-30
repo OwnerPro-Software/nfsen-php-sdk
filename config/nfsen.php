@@ -24,6 +24,7 @@ return [
     // si não tem configuração: o layout vem da NT 008 e o conteúdo, do XML.
     'auto_danfse' => (bool) env('NFSE_AUTO_DANFSE', false),
 
-    // 'v1.01' é o leiaute de produção; 'nt009' é o da NT 009, hoje só na Produção Restrita.
+    // 'v1.01' usa os endereços de produção de sempre; 'v1.02' é o leiaute da NT 009 e, em
+    // produção, usa a SEFIN v2. Os dois ambientes de produção funcionam em paralelo.
     'leiaute' => env('NFSE_LEIAUTE', 'v1.01'),
 ];

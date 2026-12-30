@@ -27,9 +27,9 @@ it('keeps the worst-case NFS-e within the official schema', function () {
 });
 
 it('validates the NT 009 DANFSE fixture against the schema published for it', function () {
-    $xml = (string) file_get_contents(__DIR__.'/../../fixtures/danfse/nfse-ibscbs-nt009.xml');
+    $xml = (string) file_get_contents(__DIR__.'/../../fixtures/danfse/nfse-ibscbs-v1.02.xml');
     $fragment = (string) preg_replace('|^<\?xml.*?\?>\s*|', '', $xml);
 
-    expect(fn () => makeXsdValidator(Leiaute::Nt009)->validate($fragment, 'NFSe_v1.01.xsd'))->not->toThrow(NfseException::class);
+    expect(fn () => makeXsdValidator(Leiaute::V102)->validate($fragment, 'NFSe_v1.02.xsd'))->not->toThrow(NfseException::class);
     expect(fn () => makeXsdValidator()->validate($fragment, 'NFSe_v1.01.xsd'))->toThrow(NfseException::class);
 });

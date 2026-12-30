@@ -1,6 +1,7 @@
 <?php
 
 use OwnerPro\Nfsen\Adapters\PrefeituraResolver;
+use OwnerPro\Nfsen\Enums\Leiaute;
 use OwnerPro\Nfsen\Enums\NfseAmbiente;
 use OwnerPro\Nfsen\Support\FileReader;
 
@@ -316,4 +317,63 @@ it('resolves distribute_events operation', function () {
     $path = $resolver->resolveOperation('9999999', 'distribute_events', ['ChaveAcesso' => $chave]);
 
     expect($path)->toBe('contribuintes/NFSe/'.$chave.'/Eventos');
+});
+
+it('resolves the v2 production address of the SEFIN for the v1.02 layout', function () use ($jsonPath) {
+    $resolver = new PrefeituraResolver($jsonPath, leiaute: Leiaute::V102);
+
+    expect($resolver->resolveSeFinUrl('9999999', NfseAmbiente::PRODUCAO))->toBe('https://sefin.nfse.gov.br/v2');
+});
+
+it('keeps the ADN production address for the v1.02 layout, because the ADN v2 only receives batches', function () use ($jsonPath) {
+    $adnV2 = json_decode((string) file_get_contents(__DIR__.'/../../../storage/schemes/ADN-v2-Recepcao-swagger.json'), true);
+    $resolver = new PrefeituraResolver($jsonPath, leiaute: Leiaute::V102);
+
+    expect(array_keys($adnV2['paths']))->toBe(['/versao', '/DFe']);
+    expect($resolver->resolveAdnUrl('9999999', NfseAmbiente::PRODUCAO))->toBe('https://adn.nfse.gov.br');
+});
+
+it('keeps the single Produção Restrita address for the v1.02 layout', function () use ($jsonPath) {
+    $resolver = new PrefeituraResolver($jsonPath, leiaute: Leiaute::V102);
+
+    expect($resolver->resolveSeFinUrl('9999999', NfseAmbiente::HOMOLOGACAO))->toBe('https://sefin.producaorestrita.nfse.gov.br/SefinNacional');
+    expect($resolver->resolveAdnUrl('9999999', NfseAmbiente::HOMOLOGACAO))->toBe('https://adn.producaorestrita.nfse.gov.br');
+});
+
+it('keeps the address a prefeitura declares for itself in the v1.02 layout', function () use ($jsonPath) {
+    $resolver = new PrefeituraResolver($jsonPath, leiaute: Leiaute::V102);
+
+    expect($resolver->resolveSeFinUrl('3547304', NfseAmbiente::PRODUCAO))->toBe('https://nfsesantanadeparnaiba.simplissweb.com.br');
+    expect($resolver->resolveAdnUrl('3547304', NfseAmbiente::PRODUCAO))->toBe('https://nfsesantanadeparnaiba.simplissweb.com.br');
+});
+
+it('uses only SEFIN routes that the swagger of each production environment declares', function (string $swagger, string $operation, array $params) use ($jsonPath) {
+    $declared = json_decode((string) file_get_contents(__DIR__.'/../../../storage/schemes/'.$swagger), true);
+    $route = '/'.(new PrefeituraResolver($jsonPath))->resolveOperation('9999999', $operation, $params);
+
+    $matching = array_filter(
+        array_keys($declared['paths']),
+        fn (string $path): bool => preg_match('#^'.preg_replace('/\\\\\{\w+\\\\\}/', '[^/]+', preg_quote($path, '#')).'$#', $route) === 1,
+    );
+
+    expect($matching)->not->toBeEmpty(sprintf('%s não declara a rota %s.', $swagger, $route));
+})->with([
+    'primeiro ambiente' => ['SefinNacional-swagger.json'],
+    'segundo ambiente (v2)' => ['SefinNacional-v2-swagger.json'],
+])->with([
+    'emit_nfse' => ['emit_nfse', []],
+    'emit_court_order' => ['emit_court_order', []],
+    'query_nfse' => ['query_nfse', ['chave' => 'CHAVE']],
+    'query_dps' => ['query_dps', ['id' => 'ID']],
+    'verify_dps' => ['verify_dps', ['id' => 'ID']],
+    'cancel_nfse' => ['cancel_nfse', ['chave' => 'CHAVE']],
+    'query_events' => ['query_events', ['chave' => 'CHAVE', 'tipoEvento' => 101101, 'nSequencial' => 1]],
+]);
+
+it('reads the same base path from the v2 swagger that it resolves for the v1.02 layout', function () use ($jsonPath) {
+    $declared = json_decode((string) file_get_contents(__DIR__.'/../../../storage/schemes/SefinNacional-v2-swagger.json'), true);
+    $resolver = new PrefeituraResolver($jsonPath, leiaute: Leiaute::V102);
+
+    expect($resolver->resolveSeFinUrl('9999999', NfseAmbiente::PRODUCAO))
+        ->toBe('https://'.$declared['host'].rtrim((string) $declared['basePath'], '/'));
 });

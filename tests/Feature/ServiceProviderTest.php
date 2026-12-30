@@ -347,7 +347,7 @@ it('SP monta a DPS no leiaute de produção por padrão', function () {
 it('SP monta a DPS no leiaute da NT 009 quando nfsen.leiaute pede', function () {
     Http::fake(['*' => Http::response(['chaveAcesso' => 'CHAVE'], 201)]);
     configureContainerClient();
-    config(['nfsen.leiaute' => 'nt009']);
+    config(['nfsen.leiaute' => 'v1.02']);
 
     Nfsen::emitir(makeDpsNucleo());
 
@@ -369,7 +369,7 @@ it('SP usa o leiaute de produção quando a config publicada não traz a chave',
 it('facade for() encaminha o leiaute', function () {
     Http::fake(['*' => Http::response(['chaveAcesso' => 'CHAVE'], 201)]);
 
-    Nfsen::for(makePfxContent(), 'secret', '9999999', leiaute: Leiaute::Nt009)->emitir(makeDpsNucleo());
+    Nfsen::for(makePfxContent(), 'secret', '9999999', leiaute: Leiaute::V102)->emitir(makeDpsNucleo());
 
     expect(childNames(sentDpsXml(), '/n:DPS/n:infDPS'))->toContain('finNFSe');
 });

@@ -403,7 +403,7 @@ it('cancelar refuses a malformed chaveAcesso before any request', function (stri
 
     expect(fn () => $client->cancelar($chave, CodigoJustificativaCancelamento::ErroEmissao, 'Erro na emissao da nota fiscal'))
         ->toThrow(InvalidArgumentException::class, sprintf(
-            "chaveAcesso inválida: '%s'. Esperado: 50 posições numéricas, admitidas letras maiúsculas apenas na inscrição federal (posições 10 a 23).",
+            "chaveAcesso inválida: '%s'. Esperado: 50 posições numéricas, admitidas letras maiúsculas apenas na inscrição federal (posições 10 a 23) e no código aleatório (posições 46 a 49).",
             $chave,
         ));
 
@@ -416,6 +416,9 @@ it('cancelar refuses a malformed chaveAcesso before any request', function (stri
     '51 posições' => ['330330212'.'12ABC34501DE35'.'0000000000001260100000100000'],
     'alfanumérica com quebra de linha' => ['330330212'.'12ABC34501DE35'."000000000000126010000010000\n"],
     'separador de caminho' => ['330330212'.'12ABC34501DE/5'.'000000000000126010000010000'],
+    'letra na série da DPS (posição 45)' => ['330330212'.'12345678000195'.'0000000000001'.'2601'.'0000A'.'0000'.'0'],
+    'letra no dígito verificador (posição 50)' => ['330330212'.'12345678000195'.'0000000000001'.'2601'.'00001'.'0000'.'A'],
+    'minúscula no código aleatório' => ['330330212'.'12345678000195'.'0000000000001'.'2601'.'00001'.'a00z'.'0'],
 ]);
 
 it('cancelar throws NfseException when gzip compression fails', function () {

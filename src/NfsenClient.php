@@ -135,8 +135,8 @@ final readonly class NfsenClient implements CancelsNfse, EmitsNfse, QueriesDistr
         $jsonPath = $prefeiturasJsonPath ?? __DIR__.'/../storage/prefeituras.json';
         $schemasPath ??= __DIR__.'/../storage/schemes';
 
-        $prefeituraResolver = new PrefeituraResolver($jsonPath);
-        $xsdValidator = new XsdValidator($schemasPath);
+        $prefeituraResolver = new PrefeituraResolver($jsonPath, leiaute: $leiaute);
+        $xsdValidator = new XsdValidator($leiaute->schemasPath($schemasPath));
         $certManager = new CertificateManager($pfxContent, $senha);
         $effectiveSslVerify = $ambiente === NfseAmbiente::PRODUCAO || $sslVerify;
         $httpClient = new NfseHttpClient($certManager->getCertificate(), $timeout, $connectTimeout, $effectiveSslVerify);
@@ -160,9 +160,9 @@ final readonly class NfsenClient implements CancelsNfse, EmitsNfse, QueriesDistr
         $identity = $certManager->extract();
         $cnpjAutor = $identity['cnpj'] ?? ''; // @pest-mutate-ignore CoalesceRemoveLeft,EmptyStringToNotEmpty — cnpj may be null for CPF-only certs
 
-        $dpsBuilder = new DpsBuilder(new XsdValidator($leiaute->schemasPath($schemasPath)), $leiaute);
+        $dpsBuilder = new DpsBuilder($xsdValidator, $leiaute);
         $emitter = new NfseEmitter($pipeline, $dpsBuilder);
-        $canceller = new NfseCanceller($pipeline, new CancellationBuilder($xsdValidator), $ambiente);
+        $canceller = new NfseCanceller($pipeline, new CancellationBuilder($xsdValidator, $leiaute), $ambiente);
         $substitutor = new NfseSubstitutor($emitter);
         $distributor = new NfseDistributor($httpClient, $prefeituraResolver, $prefeitura, $adnUrl, $cnpjAutor);
         $consulter = new NfseConsulter($queryExecutor, $seFinUrl, $adnUrl, $prefeituraResolver, $prefeitura, $distributor);

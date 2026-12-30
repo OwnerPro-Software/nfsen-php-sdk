@@ -8,6 +8,7 @@ use DOMDocument;
 use InvalidArgumentException;
 use OwnerPro\Nfsen\Enums\CodigoJustificativaCancelamento;
 use OwnerPro\Nfsen\Enums\EventoCancelamento;
+use OwnerPro\Nfsen\Enums\Leiaute;
 use OwnerPro\Nfsen\Exceptions\NfseException;
 use OwnerPro\Nfsen\Support\XsdValidator;
 
@@ -15,12 +16,11 @@ final readonly class CancellationBuilder
 {
     use CreatesTextElements;
 
-    private const string VERSION = '1.01';
-
     private const string XMLNS = 'http://www.sped.fazenda.gov.br/nfse';
 
     public function __construct(
         private XsdValidator $xsdValidator,
+        private Leiaute $leiaute = Leiaute::V101,
     ) {}
 
     public function buildAndValidate(
@@ -40,7 +40,7 @@ final readonly class CancellationBuilder
             $tpAmb, $verAplic, $dhEvento, $cnpjAutor, $cpfAutor,
             $chNFSe, $codigoMotivo, $descricao, $evento,
         );
-        $this->xsdValidator->validate($xml, 'pedRegEvento_v1.01.xsd');
+        $this->xsdValidator->validate($xml, $this->leiaute->schemaFile('pedRegEvento'));
 
         return $xml;
     }
@@ -61,7 +61,7 @@ final readonly class CancellationBuilder
         $doc->formatOutput = false;
 
         $root = $doc->createElement('pedRegEvento');
-        $root->setAttribute('versao', self::VERSION);
+        $root->setAttribute('versao', $this->leiaute->versao());
         $root->setAttribute('xmlns', self::XMLNS);
 
         $infPedReg = $doc->createElement('infPedReg');

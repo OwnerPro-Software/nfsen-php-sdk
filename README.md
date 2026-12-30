@@ -56,7 +56,7 @@ NFSE_CONNECT_TIMEOUT=10
 NFSE_SIGNING_ALGORITHM=sha1
 NFSE_SSL_VERIFY=true
 NFSE_VALIDATE_IDENTITY=true          # Valida CNPJ/CPF do certificado contra o prestador da DPS
-NFSE_LEIAUTE=v1.01                   # v1.01 = producao (padrao), nt009 = leiaute da NT 009
+NFSE_LEIAUTE=v1.01                   # v1.01 (padrao) ou v1.02 (NT 009, SEFIN v2 em producao)
 ```
 
 A variavel `NFSE_VALIDATE_IDENTITY` (padrao: `true`) controla se o SDK verifica que o CNPJ ou CPF do certificado digital corresponde ao prestador informado na DPS antes de enviar a requisicao. Desative (`false`) apenas quando um representante legal (contador ou procurador com procuracao eletronica) emite notas em nome de terceiros.
@@ -225,7 +225,7 @@ do envio:
 |------|----------------|---------|
 | CNPJ de quem emite a DPS (`DpsId::generate()`) | `[0-9A-Z]{12}[0-9]{2}` | `InvalidDpsArgument` |
 | Demais CNPJs (tomador, intermediário, autor do evento) | `[0-9A-Z]{14}` (`TSCNPJ`) | `XsdValidationException` |
-| Chave de acesso | 50 posições numéricas, com letras só na inscrição federal (posições 10 a 23) | `InvalidArgumentException` |
+| Chave de acesso | 50 posições numéricas, com letras só na inscrição federal (posições 10 a 23) e no código aleatório do leiaute 1.02 (posições 46 a 49) | `InvalidArgumentException` |
 
 O leiaute embarcado em `storage/schemes/` continua sendo o de produção
 (`esquemas-xsd-v1.01-20260209.zip`). Do pacote de Produção Restrita
@@ -238,8 +238,8 @@ de `tiposSimples_v1.01.xsd` que mudam o que a validação local aceita:
   recusados.
 - `TSDateTimeUTC`: a vírgula deixa de valer como dígito de mês e como sinal de fuso.
 
-O leiaute da NT 009, que o mesmo pacote traz, é opcional e fica em diretório próprio
-(ver "Leiaute da NT 009"). Dois pontos divergem do pacote de propósito, e estão
+O leiaute 1.02, da NT 009, é opcional e fica em diretório próprio (ver "Leiaute 1.02
+(NT 009)"). No leiaute `v1.01`, dois pontos divergem do pacote de propósito, e estão
 marcados no próprio XSD:
 
 - `TSChaveNFSe` admite letras nas posições 10 a 23, onde a regra de formação
@@ -253,32 +253,59 @@ marcados no próprio XSD:
 O suporte segue o XSD e a NT 009 (item 2.1); ainda não foi exercitado contra a
 SEFIN com um CNPJ alfanumérico real.
 
-### Leiaute da NT 009
+### Leiaute 1.02 (NT 009)
 
-A NT 009 v1.01 muda a estrutura da DPS, e os dois leiautes se declaram `1.01`. A
-Produção valida pelo pacote `esquemas-xsd-v1.01-20260209`; a Produção Restrita, pelo
-`esquemas-xsd-producao-restrita-20261124`, que recusa a DPS do primeiro. O SDK carrega
-os dois e a escolha é de quem configura. O que o SDK implementa de cada nota técnica
-da reforma está em [`docs/notas-tecnicas.md`](docs/notas-tecnicas.md).
+Desde 08/12/2026 a Produção tem dois ambientes em paralelo, cada um com o seu leiaute e
+os seus endereços. O SDK carrega os dois e a escolha é de quem configura. O que o SDK
+implementa de cada nota técnica da reforma está em
+[`docs/notas-tecnicas.md`](docs/notas-tecnicas.md).
 
-| Valor | Leiaute | XSD |
-|---|---|---|
-| `v1.01` (padrão) | Produção | `storage/schemes/` |
-| `nt009` | NT 009, hoje só na Produção Restrita | `storage/schemes/nt009/` |
+| Valor | Leiaute | XSD | SEFIN em produção | ADN em produção |
+|---|---|---|---|---|
+| `v1.01` (padrão) | NT 004 e NT 007 | `storage/schemes/` | `sefin.nfse.gov.br/SefinNacional` | `adn.nfse.gov.br` |
+| `v1.02` | NT 009 v1.02, Releases 1 a 3 | `storage/schemes/v1.02/` | `sefin.nfse.gov.br/v2` | `adn.nfse.gov.br` |
 
 ```php
 use OwnerPro\Nfsen\Enums\Leiaute;
 
-$client = NfsenClient::for($pfxContent, $senha, $prefeitura, leiaute: Leiaute::Nt009);
+$client = NfsenClient::for($pfxContent, $senha, $prefeitura, leiaute: Leiaute::V102);
 ```
 
 Sem o argumento, `for()` segue `NFSE_LEIAUTE`; `forStandalone()` recebe `leiaute:` e usa
-`Leiaute::V101` por padrão. A escolha não está amarrada ao ambiente: no dia em que a
-Produção passar a exigir a NT 009, basta trocar a configuração.
+`Leiaute::V101` por padrão. `NFSE_LEIAUTE=nt009`, o nome que este leiaute tinha antes de
+virar a versão 1.02, continua aceito e equivale a `v1.02`.
 
-A mesma entrada serve aos dois leiautes. No `nt009`, o SDK reposiciona:
+O leiaute escolhido vale para o cliente inteiro: a DPS e o pedido de cancelamento saem
+com `versao="1.02"`, validados pelo pacote `esquemas-xsd-v1.02-20261208`, e emissão,
+consulta e cancelamento usam a SEFIN v2. A distribuição segue em `adn.nfse.gov.br`: o
+ADN v2 só recebe lotes de documentos (`ADN-v2-Recepcao-swagger.json`) e não tem rota
+para o contribuinte. O portal avisa que os
+endereços do primeiro ambiente seguem no ar "durante o período de transição", com a data
+de desligamento a sair em nota técnica própria. Quem precisa dos dois ambientes ao mesmo
+tempo, por exemplo para cancelar uma nota emitida no primeiro, cria um cliente por
+leiaute.
 
-| Entrada | XML no leiaute `nt009` |
+Na Produção Restrita há um endereço só, o mesmo nos dois leiautes. O município que
+declara endereço próprio em `storage/prefeituras.json` também o mantém nos dois.
+
+> **Não exercitado contra a SEFIN.** A conferência do leiaute 1.02 é a do XSD publicado, e
+> a das rotas, a do swagger: `storage/schemes/SefinNacional-v2-swagger.json`, lido em
+> 29/12/2026, declara as mesmas rotas e as mesmas respostas do primeiro ambiente, sob
+> `/v2/`. A única diferença de contrato é a mensagem de erro, que perde o campo
+> `mensagem` e fica com `codigo`, `descricao` e `complemento`. Nenhum documento foi
+> enviado. Segue sem resposta se a SEFIN v2 aceita evento de uma nota emitida no primeiro
+> ambiente, e se a distribuição traz as notas dos dois.
+
+**Chave de acesso (item 2.17).** No leiaute 1.02, os nove dígitos aleatórios da chave
+viram a série da DPS (5) e um código de 4 posições que aceita letras maiúsculas. A chave
+continua com 50 posições. Consulta, cancelamento, substituição e distribuição aceitam
+os dois formatos em qualquer leiaute. O que leva a chave dentro de um XML, o pedido de
+cancelamento e a DPS de substituição, só valida com letras no código no leiaute `v1.02`,
+porque o XSD do `v1.01` não conhece essa chave.
+
+A mesma entrada serve aos dois leiautes. No `v1.02`, o SDK reposiciona:
+
+| Entrada | XML no leiaute `v1.02` |
 |---|---|
 | `IBSCBS.finNFSe` | `infDPS/finNFSe`. Sem o grupo `IBSCBS`, `0` |
 | `IBSCBS.indDest`, `IBSCBS.dest` | `infDPS/indDest` e `infDPS/dest`. Sem o grupo `IBSCBS`, `indDest = 0` |
@@ -288,12 +315,12 @@ A mesma entrada serve aos dois leiautes. No `nt009`, o SDK reposiciona:
 | `IBSCBS.cIndOp` ausente | `cIndOp` e `gIBSCBS` não são emitidos (ver abaixo) |
 | `vDedRed.pDR`, `vDedRed.vDR` | `valores/vAjusteBC/pAjusteBCISSQN` e `/vAjusteBCISSQN` |
 
-Quatro grupos mudaram de forma na NT 009 e ainda são recusados no leiaute `nt009`, com
+Quatro grupos mudaram de forma na NT 009 e ainda são recusados no leiaute `v1.02`, com
 `InvalidDpsArgument` antes de qualquer envio (`O grupo serv/comExt ainda não é suportado
 no leiaute da NT 009.`): `serv/comExt`, `IBSCBS/imovel`, `IBSCBS/valores/gReeRepRes` e
 `valores/vDedRed/documentos`.
 
-**Classificação sem tributação a declarar (item 2.16).** No leiaute `nt009`, as regras
+**Classificação sem tributação a declarar (item 2.16).** No leiaute `v1.02`, as regras
 694/695 e 781/782 do Anexo VI v1.04.01 tratam `cIndOp` e `gIBSCBS` como um par: os dois
 são obrigatórios quando o `cClassTrib` indica tributação e os dois são proibidos quando
 não indica. O critério é o indicador `ind_gIBSCBS` da Tabela CST e Classificação
@@ -307,17 +334,19 @@ obrigatório, e a falta dele é recusada com `IBSCBS/cIndOp é obrigatório no l
 Ficam de fora:
 
 - **Simples Nacional** (`opSimpNac` 4, `regApIBSCBSSN`, `cAtvSN`; item 2.4) e **notas de
-  ajuste** (`finNFSe` 1 e 2; item 2.2): a NT os descreve, mas o XSD de 24/11 não os traz.
-- **Grupos e campos novos do XSD de 24/11** sem entrada no DTO: `bensMoveis`,
-  `condominios`, `atvEvento/cMun` e os campos novos de `comExt`.
+  ajuste** (`finNFSe` 1 e 2; item 2.2): a NT os descreve, mas o XSD de 08/12/2026 não os
+  traz. O cronograma do portal dá o Simples Nacional como Release 4, em desenvolvimento.
+- **Grupos e campos do XSD** sem entrada no DTO: `bensMoveis`, `condominios`,
+  `atvEvento/cMun` e os campos novos de `comExt`.
+- **`emitRepres`** (item 2.18): grupo que a SEFIN gera na NFS-e emitida por representante
+  ou procurador. O SDK não o lê, e a NT 008 não o imprime.
 
-Nada disto foi enviado à SEFIN: a validação é a do XSD publicado para a Produção
-Restrita em 24/11/2026. O diretório `nt009/` é cópia desse pacote, salvo as mesmas
-quatro divergências de `tiposSimples_v1.01.xsd` descritas em "CNPJ alfanumérico".
+O diretório `v1.02/` é cópia sem alteração do pacote `esquemas-xsd-v1.02-20261208.zip`,
+que é idêntico, byte a byte, ao `esquemas-xsd-producao-restrita-20261208.zip`.
 
-Quem passa `schemasPath` próprio a `forStandalone()` precisa ter o subdiretório `nt009/`
-dentro dele, com os cinco arquivos de `storage/schemes/nt009/`. Sem isso, a emissão no
-leiaute `nt009` falha com `Schema XSD não encontrado: 'DPS_v1.01.xsd' em '<schemasPath>/nt009'.`
+Quem passa `schemasPath` próprio a `forStandalone()` precisa ter o subdiretório `v1.02/`
+dentro dele, com os arquivos de `storage/schemes/v1.02/`. Sem isso, a emissão no leiaute
+`v1.02` falha com `Schema XSD não encontrado: 'DPS_v1.02.xsd' em '<schemasPath>/v1.02'.`
 
 ### Emitir NFSe por decisão judicial — não suportado
 
@@ -635,8 +664,8 @@ Por padrão o `cnpjConsulta` vem do certificado. Com um e-CPF não há CNPJ a
 enviar, e o parâmetro — opcional no contrato do ADN — é omitido da URL; informe-o
 explicitamente se a consulta precisar dele.
 
-A consulta em nome de terceiros segue o [manual das APIs do ADN][manual-adn], v1.1, de
-03/11/2026 (item 1.1.1.a):
+A consulta em nome de terceiros segue o [manual das APIs do ADN][manual-adn], v1.2, de
+09/12/2026 (item 1.1.1.a):
 
 | Consulta | Parâmetro | Procuração |
 |---|---|---|
@@ -653,7 +682,7 @@ embutido não os traz, e nada disso foi exercitado contra o ADN. `tipoConsulta` 
 como veio, sem enum, e fica `null` quando a resposta não o traz. Ao consultar em nome de
 terceiros, confira-o antes de atribuir os documentos à inscrição pedida.
 
-[manual-adn]: storage/schemes/manual-contribuintes-api-adn-snnfse-v1-1-20261103.pdf
+[manual-adn]: storage/schemes/manual-contribuintes-api-adn-snnfse-v1-2-20261209.pdf
 
 O fluxo típico de importação:
 
@@ -1017,7 +1046,7 @@ filho listado em `constraint`. Em `UnexpectedElement` são do elemento fora de
 lugar — em geral porque falta o que deveria vir antes dele, que é o que
 `constraint` lista.
 
-O `path` segue o leiaute em uso: no `nt009` alguns grupos mudam de lugar (`CST` e
+O `path` segue o leiaute em uso: no `v1.02` alguns grupos mudam de lugar (`CST` e
 `cClassTrib`, por exemplo, saem de `gIBSCBS`). As violações vêm na ordem do
 libxml. Fica fora de `violations` — e segue na mensagem — a recusa que o SDK não
 consegue situar, o que só acontece num documento com mais de 65 534 linhas.
@@ -1086,13 +1115,17 @@ Diferente de `toPdf()`, que devolve `DanfseResponse` com `sucesso: false` em cas
 falha, `toHtml()` retorna `string` e portanto **propaga** a exceção: `XmlParseException`
 quando o XML está malformado ou não traz algum grupo obrigatório da NFS-e.
 
-### NFS-e no leiaute da NT 009
+### NFS-e no leiaute 1.02 (NT 009)
 
 O DANFSe lê a NFS-e nos dois leiautes, sem configuração: procura `finNFSe`, `indDest`,
 `dest`, `CST` e `cClassTrib` na posição da NT 009 e, se ausentes, na anterior.
 
-A NT 008 nomeia as tags antigas e não foi atualizada. Para a NFS-e do leiaute novo, dois
-campos somados seguem fórmula inferida da NT 009, e não da NT 008:
+A referência do DANFSe é a NT 008 v1.02, que nomeia as tags antigas. A v1.03.01, de
+15/12/2026, redefine o DANFSe padrão ("DANFSe v2.1") com as tags do leiaute 1.02 e um
+bloco do Simples Nacional, e **ainda não foi adotada**: ver
+[`docs/adequacoes-pendentes.md`](docs/adequacoes-pendentes.md). Para a NFS-e do leiaute
+novo, dois campos somados seguem fórmula inferida da NT 009; a do primeiro coincide com a
+que a v1.03.01 passou a trazer:
 
 - **Total deduções/reduções:** `vAjusteBCISSQN + vCalcAjusteBCISSQN` (regra 57 do Anexo
   VI v1.04.01). `vCalcAjusteBCIBSCBS` fica de fora: os tipos de ajuste 101 a 104 e 199

@@ -1,6 +1,36 @@
 # Notas técnicas da NFS-e na reforma tributária: situação no SDK
 
-**Levantado em 26/11/2026**, sobre a `v3.0.0-rc6` (`135397a`).
+**Levantado em 26/11/2026**, sobre a `v3.0.0-rc6` (`135397a`). **Atualizado em
+29/12/2026**, sobre a `v3.0.0-rc7` (`90eb6b4`): ver a seção seguinte.
+
+## O que mudou entre 26/11 e 29/12/2026
+
+| Data | O que saiu | Efeito no SDK |
+|---|---|---|
+| 02/12 | NT 009 **v1.02** (capa de 23/10/2026) e Anexo VI v1.04.02 | Quatro itens novos, 2.17 a 2.20. O resto do texto é o da v1.01 |
+| 02/12 e 15/12 | NT 008 **v1.03** e **v1.03.01** | DANFSe padrão redefinido ("DANFSe v2.1") e DANFSe Especial. **Não adotada**: item D1 de [`adequacoes-pendentes.md`](adequacoes-pendentes.md) |
+| 07/12 | Release 3 da NT 009 na Produção Restrita | Pacote `esquemas-xsd-producao-restrita-20261208` |
+| 08/12 | Releases 1, 2 e 3 da NT 009 **em produção**, "liberado apenas na API", em endereços novos (v2) | **Implementado**: leiaute `v1.02`, no lugar do `nt009` |
+| 08/12 | Pacote `esquemas-xsd-v1.02-20261208`, de produção, idêntico byte a byte ao da Produção Restrita | É o conteúdo de `storage/schemes/v1.02/` |
+| 09/12 | Manual das APIs do ADN para contribuintes **v1.2** | Embutido. Método novo `GET /DFe/PrimeiroNSU/{data}`: não implementado, o manual não mostra a resposta |
+| 10/12 | Anexo I v1.02-20261210 (leiaute e regras da DPS e da NFS-e de produção) | Não lido. O SDK segue o XSD |
+| 18/12 | NT 011 v1.0 e Anexo X: NFS-e Digi, das plataformas digitais | Fora do escopo: outro documento fiscal |
+| 23/12 | Emissor Web dos novos fatos geradores (99.02 a 99.05) | Nenhum |
+| 24/12 | Cronograma das releases: a Release 4, do **Simples Nacional**, segue "em desenvolvimento" | Nada a fazer: nenhum XSD traz os campos |
+
+Desde 08/12/2026 a Produção tem **dois ambientes em paralelo**: o primeiro aceita o
+leiaute 1.01 (NT 004 e NT 007) nos endereços de sempre; o segundo, só o 1.02 (NT 009),
+em `sefin.nfse.gov.br/v2` e `adn.nfse.gov.br/v2`. O portal diz que os endereços do
+primeiro seguem "durante o período de transição" e que a data de desligamento sairá em
+nota técnica própria. Na Produção Restrita a página de endereços lista um ambiente só.
+
+Os swaggers do segundo ambiente, lidos em 29/12/2026, estão em `storage/schemes/`. O da
+SEFIN (`SefinNacional-v2-swagger.json`) declara as mesmas rotas e respostas do primeiro
+ambiente, sob `/v2/`. O do ADN (`ADN-v2-Recepcao-swagger.json`) só tem `GET /versao` e
+`POST /DFe`, a recepção de lotes: não há distribuição ao contribuinte no v2.
+
+Não saiu pacote de XSD depois de 08/12/2026. Conferido em 29/12/2026 pela listagem
+completa da biblioteca técnica do portal, ordenada por data de alteração.
 
 A Secretaria-Executiva do Comitê Gestor da NFS-e (SE/CGNFS-e) publicou dez notas
 técnicas desde a Emenda Constitucional nº 132/2023. Este documento lista cada uma, com
@@ -15,7 +45,8 @@ a data, o ambiente em que está valendo e o que o SDK implementa dela.
   e nenhum XSD traz não foi implementado, porque a validação local o recusaria.
 - O SDK não replica as regras de negócio da SEFIN (as rejeições `E....`). Regra nova
   sem campo novo não exige mudança aqui.
-- Nada do leiaute `nt009` foi exercitado contra a SEFIN. A conferência é só por XSD.
+- Nada do leiaute `v1.02` (antes `nt009`) foi exercitado contra a SEFIN. A conferência
+  é a do XSD e a do swagger da SEFIN v2, lido em 29/12/2026.
 
 ## Resumo
 
@@ -28,9 +59,10 @@ a data, o ambiente em que está valendo e o que o SDK implementa dela.
 | 005 | 1.1 | 19/11/2025 | Novos fatos geradores, locação de bens móveis, doação, estorno de crédito | Fora de produção; parte chegou à Produção Restrita pela NT 009 | **Não implementada** |
 | 006 | — | 22/01/2026 | Leiaute da NFS-e Via (pedágio) | — | Fora do escopo |
 | 007 | 1.0 | 07/02/2026 | `indZFMALC`, domínios de PIS/COFINS, esclarecimentos | PIS/COFINS em produção desde 09/02/2026 | **Parcial** — PIS/COFINS sim; `indZFMALC` não está em nenhum XSD |
-| 008 | 1.02 | 14/07/2026 (v1.0: 05/05/2026; v1.01: 30/06/2026) | Especificação do DANFSe | Produção; a API de DANFSe do ADN saiu do ar em 03/08/2026 | **Implementada**: construída sobre a v1.0 e atualizada para a v1.02 depois deste levantamento |
-| 009 | 1.01 | 11/09/2026 (o portal mostra 01/10/2026) | Reestruturação da DPS, Simples Nacional, notas de ajuste, condomínios | Produção Restrita, por partes; produção sem data | **Parcial** — leiaute opcional `nt009` |
+| 008 | 1.03.01 | 15/12/2026 (v1.0: 05/05/2026; v1.01: 30/06/2026; v1.02: 14/07/2026; v1.03: 02/12/2026) | Especificação do DANFSe | Produção; a API de DANFSe do ADN saiu do ar em 03/08/2026 | **Implementada até a v1.02.** A v1.03.01 (DANFSe v2.1) não foi adotada |
+| 009 | 1.02 | 23/10/2026, publicada em 02/12/2026 (v1.01: 11/09/2026) | Reestruturação da DPS, Simples Nacional, notas de ajuste, condomínios, chave com a série da DPS | **Produção desde 08/12/2026**, Releases 1 a 3, no segundo ambiente (endereços v2) | **Parcial** — leiaute opcional `v1.02` |
 | 010 | 1.00 | 11/09/2026 | NFS-e Via v1.01 e evento de Manifestação do Adquirente | — | Fora do escopo |
+| 011 | 1.0 | 18/12/2026 | NFS-e Digi, das plataformas digitais (preliminar) | — | Fora do escopo |
 
 ## O que falta, por ordem de urgência
 
@@ -40,11 +72,14 @@ exige do código está em [`adequacoes-pendentes.md`](adequacoes-pendentes.md).
 
 1. ~~**NT 008 v1.02: PIS/COFINS retidos no DANFSe.**~~ Era a única lacuna que atingia a
    produção. Corrigida depois deste levantamento.
-2. **Grupos da NT 009 que o leiaute `nt009` ainda não monta**: `imovel`, `comExt`,
+2. **NT 008 v1.03.01: DANFSe v2.1.** Muda a posição de quase todos os campos do DANFSe
+   padrão, troca rótulos e cria o bloco do Simples Nacional. Item D1.
+3. **Grupos da NT 009 que o leiaute `v1.02` ainda não monta**: `imovel`, `comExt`,
    `vAjusteBC/documentos`, `vAjusteBCIBSCBSComExt`, `bensMoveis`, `condominios` e
-   `atvEvento/cMun`. Só passam a importar quando a produção adotar o leiaute da NT 009,
-   o que não tem data.
-3. **À espera de XSD**: Simples Nacional (NT 009, item 2.4), notas de crédito e de
+   `atvEvento/cMun`. A NT 009 está em produção desde 08/12/2026, no segundo ambiente;
+   passam a ser obrigatórios quando os endereços do primeiro forem desligados, o que não
+   tem data.
+4. **À espera de XSD**: Simples Nacional (NT 009, item 2.4), notas de crédito e de
    débito (item 2.2), `gPgtoVinc` (item 2.8), `indZFMALC` (NT 007) e o que restou da
    NT 005 (`indDoacao`, `gEstornoCred`).
 
@@ -62,6 +97,8 @@ Da página "Atualizações e Implantações" do portal, só o que toca o SDK.
 | 10/08/2026 | Produção | CNPJ alfanumérico |
 | 20/10/2026 | Produção Restrita | `CST` e `cClassTrib` reposicionados (NT 009, 2.16); códigos 99.02 a 99.04 (2.15); grupo `vAjusteBC` (2.3) |
 | 25/11/2026 | Produção Restrita | `verCalcIBSCBS` (2.9); validações de endereço do subitem 17.05 (2.10); `dest` em `infDPS` (2.11); comércio exterior (2.12 e 2.13); eventos (2.14); nota emitida pelo tomador ou intermediário na importação de serviços |
+| 07/12/2026 | Produção Restrita | Release 3 da NT 009 v1.02: condomínios (2.15), série da DPS na chave (2.17), `emitRepres` (2.18) |
+| 08/12/2026 | Produção, só na API, endereços v2 | Releases 1, 2 e 3 da NT 009, leiaute 1.02 |
 
 ## Nota por nota
 
@@ -136,18 +173,39 @@ A v1.02 só altera os três campos de `tribFed`. A soma de "Total das Retençõe
 refaz quando a NFS-e vem sem `vTotalRet` ficou como estava: usa `vRetCSLL` e não soma
 `vPis` nem `vCofins`, que é a fórmula da regra E1506 do Anexo VI.
 
-A nota anuncia outra, ainda não publicada, com o DANFSe dos novos fatos geradores.
+A nota anunciava outra, com o DANFSe dos novos fatos geradores. Ela veio como a própria
+NT 008 v1.03, de 02/12/2026, corrigida pela v1.03.01 em 15/12/2026:
+
+- **Seção 2, DANFSe padrão**: o cabeçalho passa a dizer "DANFSe v2.1"; entram o campo
+  "Reg. Apur. Tributária pelo SN para IBS/CBS" (`regApIBSCBSSN`), o "Código da Atividade
+  do Simples Nacional" (`cAtvSN`) e o bloco "Simples Nacional" (receita bruta, alíquotas
+  e valores de IBS e CBS no Simples); "Total Deduções/Reduções" vira "Total de Ajustes
+  (Deduções/Reduções)" e "Exclusões e Reduções da Base de Cálculo" vira "Ajustes da Base
+  de Cálculo"; os caminhos de tag passam a ser os do leiaute 1.02; e a posição de quase
+  todos os campos da tabela 2.4.5 muda, porque as linhas novas empurram as de baixo.
+- **Seção 3, DANFSe Especial**: modelo novo, dos subitens 99.02 a 99.05.
+- **v1.03.01**: "Total de Ajustes (Deduções/Reduções)" do ISSQN é
+  `vAjusteBCISSQN + vCalcAjusteBCISSQN`, a fórmula que o SDK já usava no leiaute novo.
+
+A nota não traz data de vigência. Os campos do Simples Nacional que ela manda imprimir
+vêm de tags que nenhum XSD publicado tem. Nada da v1.03 foi adotado: o SDK segue a v1.02.
 
 ### NT 009 — reestruturação da DPS (parcial)
 
-O SDK traz o leiaute da NT 009 como opção (`NFSE_LEIAUTE=nt009`), validado pelo pacote
-`esquemas-xsd-producao-restrita-20261124`, em `storage/schemes/nt009/`. O padrão
-continua sendo o de produção. O README descreve a opção em "Leiaute da NT 009".
+O SDK traz o leiaute da NT 009 como opção (`NFSE_LEIAUTE=v1.02`), validado pelo pacote
+`esquemas-xsd-v1.02-20261208`, em `storage/schemes/v1.02/`, e apontado para a SEFIN v2
+em produção. A distribuição segue no ADN de sempre, porque o ADN v2 só recebe lotes. O padrão continua sendo o `v1.01`. O README descreve a opção em "Leiaute
+1.02 (NT 009)".
+
+A tabela abaixo é a do levantamento de 26/11/2026, feita sobre o pacote de 24/11. A
+DPS do pacote de 08/12/2026 só difere dela em `valores/trib`, que passou a opcional, em
+`gAjusteBCLocImoveis` (de 1000 para 10 ocorrências) e na ordem de `gDesconto`, os dois
+últimos em grupos que o SDK não monta. Os itens da v1.02 vêm em seguida.
 
 O `TCInfDPS` do pacote de 24/11/2026 tem 319 caminhos. Ao menos 40 deles o SDK não
 monta: são os grupos listados abaixo como recusados ou não montados.
 
-| Item | Assunto | No XSD de 24/11/2026 | No leiaute `nt009` do SDK |
+| Item | Assunto | No XSD de 24/11/2026 | No leiaute `v1.02` do SDK |
 |---|---|---|---|
 | 2.1 | CNPJ alfanumérico | Sim | **Implementado**, nos dois leiautes |
 | 2.2 | Notas de ajuste: `finNFSe` 1 e 2, `tpNFSeCredito`, `tpNFSeDebito` | Não: `finNFSe` só aceita 0 | Não implementado. O `finNFSe` é emitido na posição nova, em `infDPS`, com valor 0 |
@@ -165,6 +223,15 @@ monta: são os grupos listados abaixo como recusados ou não montados.
 | 2.14 | Eventos: município do evento (`atvEvento/cMun`) | Sim | **Parcial**: o grupo é montado sem o `cMun`, que é opcional |
 | 2.15 | Grupo `condominios` e novos códigos de tributação | Sim | Grupo não montado. Os códigos passam |
 | 2.16 | `CST` e `cClassTrib` em `trib`; `cIndOp` e `gIBSCBS` opcionais | Sim | **Implementado** |
+
+Itens que a v1.02 acrescentou, conferidos no pacote de 08/12/2026:
+
+| Item | Assunto | No XSD de 08/12/2026 | No SDK |
+|---|---|---|---|
+| 2.17 | Chave da NFS-e: série da DPS (5) e código aleatório alfanumérico (4) no lugar dos 9 dígitos aleatórios. Continua com 50 posições | Sim: `TSChaveNFSe`, `TSIdNFSe` e os Ids de evento | **Implementado**: a chave é aceita em qualquer leiaute; dentro de um XML, só no `v1.02` |
+| 2.18 | Grupo `emitRepres` na NFS-e, gerado pela SEFIN na emissão por representante | Sim, na NFS-e e no evento | Campo de resposta. O SDK não o lê, e a NT 008 não o imprime |
+| 2.19 | `xTpDesconto` antes de `vDesconto` em `condominios/gDesconto` | Sim | Grupo não montado |
+| 2.20 | `tpOper`: deixa de valer para cessão onerosa e arrendamento de imóvel (25.05 e 15.09); segue para administração (17.12) e intermediação (10.05) de imóveis, entes governamentais e serviço continuado | Regra, sem mudança de campo | Regra da SEFIN. O SDK envia o `tpOper` que recebe |
 
 O DANFSe lê a NFS-e dos dois leiautes sem configuração.
 
@@ -185,7 +252,7 @@ endereço ou sem identificação".
 
 ## Fontes
 
-Portal da NFS-e, lido em 26/11/2026:
+Portal da NFS-e, lido em 26/11/2026 e de novo em 29/12/2026:
 
 - [Documentação técnica](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica),
   seções "RTC", "Documentação Atual (Produção)" e "Documentação Técnica
@@ -195,23 +262,34 @@ Portal da NFS-e, lido em 26/11/2026:
 - [NFS-e Via](https://www.gov.br/nfse/pt-br/nfs-e-via/documentacao-tecnica), para as
   NT 006 e 010.
 
+- [APIs - Produção e Produção Restrita](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/apis-prod-restrita-e-producao):
+  os endereços de cada ambiente, com o leiaute que cada um aceita.
+- [Releases 1, 2 e 3 em Produção](https://www.gov.br/nfse/pt-br/noticias/releases-1-2-e-3-em-producao),
+  notícia de 08/12/2026, e o
+  [cronograma das releases](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/atualizacoes-e-implantacoes/cronograma-das-releases-da-nota-tecnica-009).
+
+As tabelas de arquivos do portal são montadas por JavaScript. A listagem completa, com a
+data de alteração de cada arquivo, sai da API de conteúdo do próprio portal:
+`https://www.gov.br/nfse/++api++/pt-br/biblioteca/documentacao-tecnica/@search?sort_on=modified&sort_order=descending&b_size=400&metadata_fields=modified`.
+
 Em 26/11/2026 os links do portal para a NT 004 v2.0, para o Anexo VI v1.01.03 e para o
 pacote de XSD de 10/12/2025 levavam à tela de login. A NT 004 v2.0 foi lida da cópia do
 Wayback Machine de 18/02/2026. A v1.1 segue pública em
 `.../documentacao-tecnica/rtc/nt-004-se-cgnfse-novo-layout-rtc.pdf`.
 
-Os dois pacotes de XSD foram baixados de novo e conferidos: o de produção continua
-sendo o `esquemas-xsd-v1.01-20260209`, e o da Produção Restrita, o
-`esquemas-xsd-producao-restrita-20261124`.
+Em 29/12/2026 os pacotes de XSD publicados eram três: `esquemas-xsd-v1.01-20260209`
+(primeiro ambiente de produção), `esquemas-xsd-v1.02-20261208` (segundo) e
+`esquemas-xsd-producao-restrita-20261208`, idêntico ao anterior
+(sha256 `16747529…4529e3`).
 
 ## Como foi conferido
 
 - Datas e versões: capa de cada PDF.
 - Campos: cada nome de campo citado numa nota foi procurado nos XSD de
-  `storage/schemes/`, nos de `storage/schemes/nt009/` e em `src/`.
+  `storage/schemes/`, nos do leiaute novo (hoje `storage/schemes/v1.02/`) e em `src/`.
 - Cobertura da DPS: percurso do tipo `TCInfDPS` em cada pacote de XSD, conferindo se
   cada elemento tem builder em `src/Xml/`. A conferência é por nome de elemento, então
-  a contagem do que falta no `nt009` é um piso.
+  a contagem do que falta no leiaute novo é um piso.
 - NT 008: comparação do texto da v1.0 com o da v1.02.
 
 ## Quando refazer

@@ -14,7 +14,7 @@ function nt009NfseVariant(string $xml, string $pattern, string $replacement): st
     expect($count)->toBe(1, 'A variação não encontrou o trecho: '.$pattern);
 
     $fragment = (string) preg_replace('|^<\?xml.*?\?>\s*|', '', $variant);
-    makeXsdValidator(Leiaute::Nt009)->validate($fragment, 'NFSe_v1.01.xsd');
+    makeXsdValidator(Leiaute::V102)->validate($fragment, 'NFSe_v1.02.xsd');
 
     return $variant;
 }
@@ -22,7 +22,7 @@ function nt009NfseVariant(string $xml, string $pattern, string $replacement): st
 beforeEach(function () {
     $this->builder = new DanfseDataBuilder;
     $this->v101 = $this->builder->build((string) file_get_contents(__DIR__.'/../../fixtures/danfse/nfse-ibscbs.xml'));
-    $this->xml = (string) file_get_contents(__DIR__.'/../../fixtures/danfse/nfse-ibscbs-nt009.xml');
+    $this->xml = (string) file_get_contents(__DIR__.'/../../fixtures/danfse/nfse-ibscbs-v1.02.xml');
     $this->nt009 = $this->builder->build($this->xml);
 });
 

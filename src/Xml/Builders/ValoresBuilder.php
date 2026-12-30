@@ -50,7 +50,7 @@ final readonly class ValoresBuilder
         }
 
         if ($valores->vDedRed instanceof VDedRed) {
-            $el->appendChild($this->leiaute === Leiaute::Nt009
+            $el->appendChild($this->leiaute === Leiaute::V102
                 ? $this->buildVAjusteBC($doc, $valores->vDedRed)
                 : $this->buildVDedRed($doc, $valores->vDedRed));
         }

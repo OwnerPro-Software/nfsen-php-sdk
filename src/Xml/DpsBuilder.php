@@ -29,8 +29,6 @@ final readonly class DpsBuilder
 {
     use CreatesTextElements;
 
-    private const string VERSION = '1.01';
-
     private const string XMLNS = 'http://www.sped.fazenda.gov.br/nfse';
 
     public function __construct(
@@ -41,14 +39,14 @@ final readonly class DpsBuilder
     public function buildAndValidate(DpsData $data): string
     {
         $xml = $this->build($data);
-        $this->xsdValidator->validate($xml, 'DPS_v1.01.xsd');
+        $this->xsdValidator->validate($xml, $this->leiaute->schemaFile('DPS'));
 
         return $xml;
     }
 
     public function build(DpsData $data): string
     {
-        if ($this->leiaute === Leiaute::Nt009) {
+        if ($this->leiaute === Leiaute::V102) {
             (new Nt009Scope)->assertSupports($data);
         }
 
@@ -57,7 +55,7 @@ final readonly class DpsBuilder
         $doc->formatOutput = false;
 
         $dps = $doc->createElement('DPS');
-        $dps->setAttribute('versao', self::VERSION);
+        $dps->setAttribute('versao', $this->leiaute->versao());
         $dps->setAttribute('xmlns', self::XMLNS);
 
         // A inscrição do identificador é a do EMITENTE, que tpEmit designa — nem
@@ -143,7 +141,7 @@ final readonly class DpsBuilder
     // NT 009, item 2.2: finNFSe é 1-1 em infDPS, mesmo sem o grupo IBSCBS.
     private function appendFinNFSe(DOMDocument $doc, DOMElement $infDps, DpsData $data): void
     {
-        if ($this->leiaute !== Leiaute::Nt009) {
+        if ($this->leiaute !== Leiaute::V102) {
             return;
         }
 
@@ -154,7 +152,7 @@ final readonly class DpsBuilder
     // NT 009, item 2.11: indDest é 1-1 em infDPS, mesmo sem o grupo IBSCBS.
     private function appendDestinatario(DOMDocument $doc, DOMElement $infDps, DpsData $data): void
     {
-        if ($this->leiaute !== Leiaute::Nt009) {
+        if ($this->leiaute !== Leiaute::V102) {
             return;
         }
 

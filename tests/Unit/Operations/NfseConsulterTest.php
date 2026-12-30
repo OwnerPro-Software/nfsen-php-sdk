@@ -95,7 +95,7 @@ it('calls executeAndDecompress with nfse url for nfse query', function () {
     expect($fakeClient->calls[0])->toBe('https://sefin.base/nfse/'.$chave);
 });
 
-it('queries a chaveAcesso whose inscrição federal carries letters', function (string $chave) {
+it('queries a chaveAcesso that carries letters where the layouts allow them', function (string $chave) {
     $fakeClient = new FakeNfsenClientForConsulta;
     $builder = makeNfseConsulter($fakeClient);
 
@@ -105,6 +105,7 @@ it('queries a chaveAcesso whose inscrição federal carries letters', function (
 })->with([
     'CNPJ alfanumérico' => ['33033021212ABC34501DE35000000000000126010000010000'],
     'letras nas posições 10 e 23' => ['330330212'.'A234567890123Z'.'000000000000126010000010000'],
+    'letras nas posições 46 e 49, do código aleatório do leiaute 1.02' => [makeV102ChaveAcesso()],
 ]);
 
 it('calls executeRaw with dps url', function () {

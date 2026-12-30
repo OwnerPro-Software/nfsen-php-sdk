@@ -2,6 +2,7 @@
 
 use OwnerPro\Nfsen\Enums\CodigoJustificativaCancelamento;
 use OwnerPro\Nfsen\Enums\EventoCancelamento;
+use OwnerPro\Nfsen\Enums\Leiaute;
 use OwnerPro\Nfsen\Enums\XsdViolationKind;
 use OwnerPro\Nfsen\Exceptions\NfseException;
 use OwnerPro\Nfsen\Exceptions\XsdValidationException;
@@ -10,6 +11,20 @@ use OwnerPro\Nfsen\Support\XsdValidator;
 use OwnerPro\Nfsen\Xml\Builders\CancellationBuilder;
 
 covers(CancellationBuilder::class);
+
+function buildCancelamento(Leiaute $leiaute, string $chave): string
+{
+    return (new CancellationBuilder(makeXsdValidator($leiaute), $leiaute))->buildAndValidate(
+        tpAmb: 2,
+        verAplic: '1.0',
+        dhEvento: '2026-03-01T10:00:00-03:00',
+        cnpjAutor: '11222333000181',
+        cpfAutor: null,
+        chNFSe: $chave,
+        codigoMotivo: CodigoJustificativaCancelamento::ErroEmissao,
+        descricao: 'Erro na emissao da nota fiscal',
+    );
+}
 
 function parseCancelamentoXml(string $xml): DOMXPath
 {
@@ -327,3 +342,22 @@ it('refuses a chave with a letter outside the inscrição federal', function (st
     'letra na posição 9' => ['33033021A'.'12345678000195'.'000000000000126010000010000'],
     'letra na posição 24' => ['330330212'.'12345678000195'.'A00000000000126010000010000'],
 ]);
+
+it('declares the version of the layout in the pedido', function (Leiaute $leiaute, string $versao): void {
+    $xpath = parseCancelamentoXml(buildCancelamento($leiaute, makeAlphanumericChaveAcesso()));
+
+    expect($xpath->evaluate('string(/n:pedRegEvento/@versao)'))->toBe($versao);
+})->with([
+    'v1.01' => [Leiaute::V101, '1.01'],
+    'v1.02' => [Leiaute::V102, '1.02'],
+]);
+
+it('validates a pedido for a chave with letters in the random code in the v1.02 layout', function (): void {
+    $xpath = parseCancelamentoXml(buildCancelamento(Leiaute::V102, makeV102ChaveAcesso()));
+
+    expect($xpath->query('//n:infPedReg')->item(0)->getAttribute('Id'))->toBe('PRE'.makeV102ChaveAcesso().'101101');
+});
+
+it('refuses a chave with letters in the random code in the v1.01 layout, whose schema has no such chave', function (): void {
+    expect(fn () => buildCancelamento(Leiaute::V101, makeV102ChaveAcesso()))->toThrow(XsdValidationException::class);
+});

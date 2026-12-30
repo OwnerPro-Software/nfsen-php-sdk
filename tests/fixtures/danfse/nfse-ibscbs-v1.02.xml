@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<NFSe versao="1.01" xmlns="http://www.sped.fazenda.gov.br/nfse">
-    <infNFSe Id="NFS33033021211222333000181000000000002026010000020000">
+<NFSe versao="1.02" xmlns="http://www.sped.fazenda.gov.br/nfse">
+    <infNFSe Id="NFS330330212112223330001810000000000020260100001A7K20">
         <xLocEmi>Niterói</xLocEmi>
         <xLocPrestacao>Niterói</xLocPrestacao>
         <nNFSe>20</nNFSe>
@@ -75,7 +75,7 @@
                 </gCBS>
             </totCIBS>
         </IBSCBS>
-        <DPS xmlns="http://www.sped.fazenda.gov.br/nfse" versao="1.01">
+        <DPS xmlns="http://www.sped.fazenda.gov.br/nfse" versao="1.02">
             <infDPS Id="DPS330330211222333000181202601000000000000006">
                 <tpAmb>1</tpAmb>
                 <dhEmi>2026-01-15T14:00:00-03:00</dhEmi>
@@ -212,7 +212,7 @@
         <SignedInfo>
             <CanonicalizationMethod Algorithm="http://www.w3.org/TR/2001/REC-xml-c14n-20010315"/>
             <SignatureMethod Algorithm="http://www.w3.org/2000/09/xmldsig#rsa-sha1"/>
-            <Reference URI="#NFS33033021211222333000181000000000002026010000020000">
+            <Reference URI="#NFS330330212112223330001810000000000020260100001A7K20">
                 <Transforms>
                     <Transform Algorithm="http://www.w3.org/2000/09/xmldsig#enveloped-signature"/>
                     <Transform Algorithm="http://www.w3.org/TR/2001/REC-xml-c14n-20010315"/>

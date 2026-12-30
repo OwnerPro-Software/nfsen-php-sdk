@@ -216,7 +216,7 @@ final readonly class IBSCBSBuilder
         $gIBSCBS = $doc->createElement('gIBSCBS');
 
         // NT 009, item 2.16: CST e cClassTrib saem de gIBSCBS e passam a precedê-lo.
-        $classification = $this->leiaute === Leiaute::Nt009 ? $trib : $gIBSCBS;
+        $classification = $this->leiaute === Leiaute::V102 ? $trib : $gIBSCBS;
         $classification->appendChild($this->text($doc, 'CST', $sitClas->CST));
         $classification->appendChild($this->text($doc, 'cClassTrib', $sitClas->cClassTrib));
 

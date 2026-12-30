@@ -128,6 +128,12 @@ function makeAlphanumericChaveAcesso(): string
     return '330330212'.makeAlphanumericCnpj().'000000000000126010000010000';
 }
 
+/** NT 009 v1.02, item 2.17: série da DPS (5) e código aleatório alfanumérico (4) antes do dígito verificador. */
+function makeV102ChaveAcesso(): string
+{
+    return '330330212'.'11222333000181'.'0000000000001'.'2601'.'00001'.'A00Z'.'0';
+}
+
 function makeValoresMinimo(?string $vServ = null): Valores
 {
     return new Valores(
@@ -200,7 +206,7 @@ function nfsenXsdPaths(): array
     static $cache = null;
 
     // O DanfseDataBuilder lê NFS-e dos dois leiautes, então navega caminhos de ambos.
-    return $cache ??= nfsenXsdPathsOf(Leiaute::Nt009) + nfsenXsdPathsOf(Leiaute::V101);
+    return $cache ??= nfsenXsdPathsOf(Leiaute::V102) + nfsenXsdPathsOf(Leiaute::V101);
 }
 
 /** @return array<string, string> caminho => nome do tipo XSD */
@@ -213,7 +219,7 @@ function nfsenXsdPathsOf(Leiaute $leiaute): array
     $grupos = [];
     $globais = [];
 
-    foreach (['NFSe_v1.01.xsd', 'tiposComplexos_v1.01.xsd', 'DPS_v1.01.xsd'] as $arquivo) {
+    foreach (array_map($leiaute->schemaFile(...), ['NFSe', 'tiposComplexos', 'DPS']) as $arquivo) {
         $doc = new DOMDocument;
         $doc->load($schemes.'/'.$arquivo);
 

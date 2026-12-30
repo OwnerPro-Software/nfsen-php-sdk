@@ -6,6 +6,7 @@ namespace OwnerPro\Nfsen\Adapters;
 
 use InvalidArgumentException;
 use OwnerPro\Nfsen\Contracts\Driven\ResolvesPrefeituras;
+use OwnerPro\Nfsen\Enums\Leiaute;
 use OwnerPro\Nfsen\Enums\NfseAmbiente;
 use OwnerPro\Nfsen\Support\FileReader;
 
@@ -24,11 +25,20 @@ final class PrefeituraResolver implements ResolvesPrefeituras
      */
     private static array $cache = [];
 
+    // ADN-v2-Recepcao-swagger.json só declara a recepção de lotes: a distribuição ao contribuinte não tem endereço v2.
     private const array DEFAULT_URLS = [
-        'sefin_staging' => 'https://sefin.producaorestrita.nfse.gov.br/SefinNacional',
-        'sefin_production' => 'https://sefin.nfse.gov.br/SefinNacional',
-        'adn_staging' => 'https://adn.producaorestrita.nfse.gov.br',
-        'adn_production' => 'https://adn.nfse.gov.br',
+        'v1.01' => [
+            'sefin_staging' => 'https://sefin.producaorestrita.nfse.gov.br/SefinNacional',
+            'sefin_production' => 'https://sefin.nfse.gov.br/SefinNacional',
+            'adn_staging' => 'https://adn.producaorestrita.nfse.gov.br',
+            'adn_production' => 'https://adn.nfse.gov.br',
+        ],
+        'v1.02' => [
+            'sefin_staging' => 'https://sefin.producaorestrita.nfse.gov.br/SefinNacional',
+            'sefin_production' => 'https://sefin.nfse.gov.br/v2',
+            'adn_staging' => 'https://adn.producaorestrita.nfse.gov.br',
+            'adn_production' => 'https://adn.nfse.gov.br',
+        ],
     ];
 
     private const array DEFAULT_OPERATIONS = [
@@ -50,6 +60,7 @@ final class PrefeituraResolver implements ResolvesPrefeituras
     public function __construct(
         string $jsonPath,
         private readonly FileReader $fileReader = new FileReader,
+        private readonly Leiaute $leiaute = Leiaute::V101,
     ) {
         if (! isset(self::$cache[$jsonPath])) {
             if (! file_exists($jsonPath)) {
@@ -77,7 +88,7 @@ final class PrefeituraResolver implements ResolvesPrefeituras
     {
         $this->validateIbge($codigoIbge);
         $key = $ambiente === NfseAmbiente::PRODUCAO ? 'sefin_production' : 'sefin_staging';
-        $url = $this->data[$codigoIbge]['urls'][$key] ?? self::DEFAULT_URLS[$key];
+        $url = $this->data[$codigoIbge]['urls'][$key] ?? self::DEFAULT_URLS[$this->leiaute->value][$key];
 
         $this->validateHttps($url);
 
@@ -88,7 +99,7 @@ final class PrefeituraResolver implements ResolvesPrefeituras
     {
         $this->validateIbge($codigoIbge);
         $key = $ambiente === NfseAmbiente::PRODUCAO ? 'adn_production' : 'adn_staging';
-        $url = $this->data[$codigoIbge]['urls'][$key] ?? self::DEFAULT_URLS[$key];
+        $url = $this->data[$codigoIbge]['urls'][$key] ?? self::DEFAULT_URLS[$this->leiaute->value][$key];
 
         $this->validateHttps($url);
 

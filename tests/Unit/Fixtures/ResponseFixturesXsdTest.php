@@ -10,12 +10,7 @@ use OwnerPro\Nfsen\Enums\Leiaute;
  * do nó errado com 100% de cobertura, mutação e tipos, tudo verde. Aqui o schema é
  * quem julga.
  */
-$xsdPorRaiz = [
-    'NFSe' => 'NFSe_v1.01.xsd',
-    'DPS' => 'DPS_v1.01.xsd',
-    'evento' => 'evento_v1.01.xsd',
-    'pedRegEvento' => 'pedRegEvento_v1.01.xsd',
-];
+$raizesComXsd = ['NFSe', 'DPS', 'evento', 'pedRegEvento'];
 
 /**
  * Qual resposta da API cada fixture representa.
@@ -36,8 +31,8 @@ $definicaoPorFixture = [
     'cancelar_rejeicao_erro_lista.json' => 'ResponseErro',
 ];
 
-/** @param  array<string, string>  $xsdPorRaiz */
-function validateAgainstXsd(string $xml, array $xsdPorRaiz, Leiaute $leiaute = Leiaute::V101): void
+/** @param  list<string>  $raizesComXsd */
+function validateAgainstXsd(string $xml, array $raizesComXsd, Leiaute $leiaute = Leiaute::V101): void
 {
     $doc = new DOMDocument;
 
@@ -48,10 +43,11 @@ function validateAgainstXsd(string $xml, array $xsdPorRaiz, Leiaute $leiaute = L
         expect($doc->loadXML($xml))->toBeTrue('XML malformado.');
 
         $raiz = (string) $doc->documentElement?->localName;
-        expect(array_key_exists($raiz, $xsdPorRaiz))->toBeTrue("Raiz <{$raiz}> não tem XSD mapeado.");
+        expect(in_array($raiz, $raizesComXsd, true))->toBeTrue("Raiz <{$raiz}> não tem XSD mapeado.");
+        $xsd = $leiaute->schemaFile($raiz);
 
         libxml_clear_errors();
-        $valido = $doc->schemaValidate($leiaute->schemasPath(__DIR__.'/../../../storage/schemes').'/'.$xsdPorRaiz[$raiz]);
+        $valido = $doc->schemaValidate($leiaute->schemasPath(__DIR__.'/../../../storage/schemes').'/'.$xsd);
 
         $erros = array_map(
             fn (LibXMLError $e): string => trim($e->message),
@@ -61,7 +57,7 @@ function validateAgainstXsd(string $xml, array $xsdPorRaiz, Leiaute $leiaute = L
         expect($valido)->toBeTrue(sprintf(
             "<%s> não valida contra %s:\n  %s",
             $raiz,
-            $xsdPorRaiz[$raiz],
+            $xsd,
             implode("\n  ", $erros),
         ));
     } finally {
@@ -95,13 +91,13 @@ function camposGZipB64DoSwagger(string $definicao): array
     ));
 }
 
-it('validates every DANFSe fixture against its XSD', function (string $arquivo) use ($xsdPorRaiz) {
-    $leiaute = str_ends_with($arquivo, '-nt009.xml') ? Leiaute::Nt009 : Leiaute::V101;
+it('validates every DANFSe fixture against its XSD', function (string $arquivo) use ($raizesComXsd) {
+    $leiaute = str_ends_with($arquivo, '-v1.02.xml') ? Leiaute::V102 : Leiaute::V101;
 
-    validateAgainstXsd((string) file_get_contents($arquivo), $xsdPorRaiz, $leiaute);
+    validateAgainstXsd((string) file_get_contents($arquivo), $raizesComXsd, $leiaute);
 })->with(fn (): array => glob(__DIR__.'/../../fixtures/danfse/*.xml') ?: []);
 
-it('validates every XML embedded in a response fixture against its XSD', function (string $arquivo) use ($xsdPorRaiz, $definicaoPorFixture) {
+it('validates every XML embedded in a response fixture against its XSD', function (string $arquivo) use ($raizesComXsd, $definicaoPorFixture) {
     $nome = basename($arquivo);
     expect(array_key_exists($nome, $definicaoPorFixture))
         ->toBeTrue("Fixture {$nome} não declara qual resposta da API representa.");
@@ -134,6 +130,6 @@ it('validates every XML embedded in a response fixture against its XSD', functio
         $xml = @gzdecode((string) $bruto);
         expect($xml)->not->toBeFalse("Campo {$campo} não descomprime com gzip.");
 
-        validateAgainstXsd((string) $xml, $xsdPorRaiz);
+        validateAgainstXsd((string) $xml, $raizesComXsd);
     }
 })->with(fn (): array => glob(__DIR__.'/../../fixtures/responses/*.json') ?: []);
